@@ -32,6 +32,16 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/echo/echo').then((m) => m.Echo),
   },
   {
+    path: 'horsepass',
+    title: 'SYLUX · HorsePass — Credenciamento, vendas e metas ao vivo',
+    loadComponent: () => import('./pages/horsepass/horsepass').then((m) => m.HorsePass),
+  },
+  {
+    path: 'aquiles',
+    title: 'SYLUX · Aquiles — CRM de ponta a ponta',
+    loadComponent: () => import('./pages/aquiles/aquiles').then((m) => m.Aquiles),
+  },
+  {
     path: '**',
     title: 'SYLUX · 404 — Rota fora da malha',
     loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),

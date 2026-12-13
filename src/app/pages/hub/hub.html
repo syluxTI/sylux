@@ -19,10 +19,56 @@
       >
     </h1>
     <p id="heroP">
-      Somos uma software house e um time de resolução de problemas de T.I. Onze produtos prontos
+      Somos uma software house e um time de resolução de problemas de T.I. Treze produtos prontos
       para operar o seu negócio, de CRM a bilheteria, e tráfego pago com IA para que cada sistema
       entregue resultado, não só tela.
     </p>
+  </section>
+
+  <section class="novos-sec">
+    <div class="pills-head novos-head">
+      <span>Lançamentos</span>
+      <span>{{ novos.length }} produtos grandes · clique para abrir</span>
+    </div>
+
+    <div class="novos" role="list">
+      @for (n of novos; track n.name) {
+        <div class="novo-wrap" role="listitem">
+          <button class="novo" type="button" (click)="go(n.f)">
+            <span class="novo-anel" aria-hidden="true"></span>
+            <span class="novo-base" aria-hidden="true"></span>
+            <span class="novo-luz" aria-hidden="true"></span>
+            <span class="novo-brilho" aria-hidden="true"></span>
+
+            <span class="novo-topo">
+              <span class="novo-selo">Novo</span>
+              <span class="novo-n">{{ n.n }}</span>
+            </span>
+
+            <span class="novo-nome" aria-hidden="true">
+              @for (c of n.letras; track $index) {
+                <i>{{ c }}</i>
+              }
+            </span>
+            <span class="novo-leitor">{{ n.name }}</span>
+
+            <span class="novo-what">{{ n.what }}</span>
+            <span class="novo-d">{{ n.d }}</span>
+
+            <span class="novo-tags">
+              @for (g of n.g; track g) {
+                <span class="tg">{{ g }}</span>
+              }
+            </span>
+
+            <span class="novo-go">
+              Abrir {{ n.name }}
+              <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </span>
+          </button>
+        </div>
+      }
+    </div>
   </section>
 
   <section class="pills-sec">
@@ -74,7 +120,10 @@
 
   <div class="foot">
     <span>© 2026 SYLUX Technologies</span>
-    <span>Pulse · Atlas · Forge · Loop · Beacon · Lens · Nexus · Gate · Blast · Pass · Slot</span>
+    <span
+      >HorsePass · Aquiles · Pulse · Atlas · Forge · Loop · Beacon · Lens · Nexus · Gate · Blast ·
+      Pass · Slot</span
+    >
     <span>Use ← → e ⏎ para navegar</span>
   </div>
 </main>

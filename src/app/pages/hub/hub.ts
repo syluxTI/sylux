@@ -15,6 +15,16 @@ interface HubProduct {
   f: string | null;
 }
 
+interface HubNovo {
+  n: string;
+  name: string;
+  letras: string[];
+  what: string;
+  d: string;
+  g: string[];
+  f: string;
+}
+
 interface NetPoint {
   x: number;
   y: number;
@@ -30,6 +40,27 @@ interface NetPoint {
   encapsulation: ViewEncapsulation.None,
 })
 export class Hub implements AfterViewInit, OnDestroy {
+  protected readonly novos: HubNovo[] = [
+    {
+      n: 'Lançamento 01',
+      name: 'HorsePass',
+      letras: [...'HorsePass'],
+      what: 'Credenciamento, bilheteria e meta ao vivo',
+      d: 'O PWA que credencia, valida e vende no mesmo lugar. Leitura de QR, busca por documento, caixa, ranking e a meta da equipe atualizando em tempo real na mão de quem está na porta.',
+      g: ['QR de uso único', 'Caixa e vendas', 'Painel ao vivo', 'PWA'],
+      f: PAGE_PATH.horsepass,
+    },
+    {
+      n: 'Lançamento 02',
+      name: 'Aquiles',
+      letras: [...'Aquiles'],
+      what: 'CRM de marketing, comercial e CS',
+      d: 'Contatos, funis, atividades, atendimento e BI num sistema só. Simples para quem nunca usou um CRM, fundo para quem vive dentro de um — com automação sem código e dado vivo no painel.',
+      g: ['Funis', 'Atendimento', 'Automações', 'BI em tempo real'],
+      f: PAGE_PATH.aquiles,
+    },
+  ];
+
   protected readonly products: HubProduct[] = [
     {
       n: '01',
@@ -299,7 +330,7 @@ export class Hub implements AfterViewInit, OnDestroy {
 
   private magnetic(): void {
     if (!this.hover.matches) return;
-    $$('.pill').forEach((pill) => {
+    $$('.pill, .novo').forEach((pill) => {
       const tx = gsap.quickTo(pill, 'x', { duration: 0.6, ease: 'power3.out' });
       const ty = gsap.quickTo(pill, 'y', { duration: 0.6, ease: 'power3.out' });
       this.rt.td.on<MouseEvent>(pill, 'mousemove', (e) => {
@@ -308,8 +339,9 @@ export class Hub implements AfterViewInit, OnDestroy {
           py = e.clientY - r.top;
         pill.style.setProperty('--mx', `${px}px`);
         pill.style.setProperty('--my', `${py}px`);
-        tx((px - r.width / 2) * 0.05);
-        ty((py - r.height / 2) * 0.08);
+        const forca = pill.classList.contains('novo') ? 0.6 : 1;
+        tx((px - r.width / 2) * 0.05 * forca);
+        ty((py - r.height / 2) * 0.08 * forca);
       });
       this.rt.td.on(pill, 'mouseleave', () => {
         gsap.to(pill, { x: 0, y: 0, duration: 1.1, ease: 'elastic.out(1,.55)' });
@@ -339,7 +371,7 @@ export class Hub implements AfterViewInit, OnDestroy {
     });
   }
 
-  private go(href: string): void {
+  protected go(href: string): void {
     gsap
       .timeline({ onComplete: () => this.rt.go(href) })
       .to('#pt i', { scaleY: 1, duration: 0.7, stagger: 0.055, ease: 'expo.inOut' })
@@ -370,7 +402,36 @@ export class Hub implements AfterViewInit, OnDestroy {
       .to('.hero .ln i', { y: 0, duration: 1.4, stagger: 0.11, ease: 'expo.out' }, 0.25)
       .to('#heroP', { opacity: 1, duration: 1, ease: 'power2.out' }, '-=.85')
       .from('#heroP', { y: 22, duration: 1.1, ease: 'expo.out' }, '<')
-      .to('.pills-head', { opacity: 1, duration: 0.8 }, '-=.6')
+      .to('.novos-head', { opacity: 1, duration: 0.8 }, '-=.6')
+      .from('.novos-head', { y: 14, duration: 0.9, ease: 'expo.out' }, '<')
+      .to('.novo-wrap', { opacity: 1, duration: 0.9, stagger: 0.12, ease: 'expo.out' }, '-=.5')
+      .from(
+        '.novo-wrap',
+        { y: 46, scale: 0.94, duration: 1.4, stagger: 0.12, ease: 'elastic.out(1,.72)' },
+        '<',
+      )
+      .from(
+        '.novo',
+        {
+          clipPath: 'inset(0 0 100% 0 round 36px)',
+          duration: 1.1,
+          stagger: 0.12,
+          ease: 'expo.out',
+        },
+        '<',
+      )
+      .from(
+        '.novo-nome i',
+        { yPercent: 125, opacity: 0, duration: 0.95, stagger: 0.028, ease: 'expo.out' },
+        '-=1',
+      )
+      .from(
+        '.novo-topo, .novo-what, .novo-d, .novo-tags, .novo-go',
+        { opacity: 0, y: 16, duration: 0.8, stagger: 0.05, ease: 'expo.out' },
+        '-=.9',
+      )
+      .add(() => this.brilho(), '-=.7')
+      .to('.pills-head', { opacity: 1, duration: 0.8 }, '-=.4')
       .from('.pills-head', { y: 14, duration: 0.9, ease: 'expo.out' }, '<')
       .to(
         '.pill-wrap',
@@ -400,9 +461,28 @@ export class Hub implements AfterViewInit, OnDestroy {
     });
   }
 
+  private brilho(): void {
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    $$('.novo-brilho').forEach((b, i) => {
+      gsap.fromTo(
+        b,
+        { left: '-55%', opacity: 0 },
+        {
+          left: '115%',
+          opacity: 1,
+          duration: 1.6,
+          delay: i * 0.22,
+          ease: 'power2.inOut',
+          repeat: -1,
+          repeatDelay: 5.2,
+        },
+      );
+    });
+  }
+
   private float(): void {
     if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-    $$('.pill-wrap').forEach((w) => {
+    $$('.pill-wrap, .novo-wrap').forEach((w) => {
       gsap.to(w, {
         y: rnd(-4, 4),
         rotation: rnd(-0.35, 0.35),
