@@ -2,7 +2,7 @@ name: Deploy no GitHub Pages
 
 on:
   push:
-    branches: [main]
+    branches: [vitrine]
   workflow_dispatch:
 
 permissions:
