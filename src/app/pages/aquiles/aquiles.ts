@@ -485,6 +485,7 @@ export class Aquiles implements AfterViewInit, OnDestroy {
       for (let i = 0; i < total; i++) dados[i] = i;
       const g = new THREE.BufferGeometry();
       g.setAttribute('aId', new THREE.BufferAttribute(dados, 1));
+      g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(total * 3), 3));
       g.setDrawRange(0, total);
       return g;
     };

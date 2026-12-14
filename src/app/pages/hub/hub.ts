@@ -19,6 +19,7 @@ interface HubNovo {
   n: string;
   name: string;
   letras: string[];
+  logo: string;
   what: string;
   d: string;
   g: string[];
@@ -45,6 +46,7 @@ export class Hub implements AfterViewInit, OnDestroy {
       n: 'Lançamento 01',
       name: 'HorsePass',
       letras: [...'HorsePass'],
+      logo: 'horsepass',
       what: 'Credenciamento, bilheteria e meta ao vivo',
       d: 'O PWA que credencia, valida e vende no mesmo lugar. Leitura de QR, busca por documento, caixa, ranking e a meta da equipe atualizando em tempo real na mão de quem está na porta.',
       g: ['QR de uso único', 'Caixa e vendas', 'Painel ao vivo', 'PWA'],
@@ -54,10 +56,21 @@ export class Hub implements AfterViewInit, OnDestroy {
       n: 'Lançamento 02',
       name: 'Aquiles',
       letras: [...'Aquiles'],
+      logo: 'aquiles',
       what: 'CRM de marketing, comercial e CS',
       d: 'Contatos, funis, atividades, atendimento e BI num sistema só. Simples para quem nunca usou um CRM, fundo para quem vive dentro de um — com automação sem código e dado vivo no painel.',
       g: ['Funis', 'Atendimento', 'Automações', 'BI em tempo real'],
       f: PAGE_PATH.aquiles,
+    },
+    {
+      n: 'Lançamento 03',
+      name: 'LoopGate',
+      letras: [...'LoopGate'],
+      logo: 'loopgate',
+      what: 'Processos e controle de acesso',
+      d: 'Processo desenhado e portaria digital no mesmo fluxo. Cada etapa com dono, prazo e aprovação; cada acesso liberado por QR, com registro de quem entrou, quando e por quê.',
+      g: ['Processos', 'Aprovações', 'Controle de acesso', 'Auditoria'],
+      f: 'https://loopgate.sylux.com.br',
     },
   ];
 
@@ -91,24 +104,6 @@ export class Hub implements AfterViewInit, OnDestroy {
     },
     {
       n: '04',
-      name: 'Loop',
-      what: 'BPM',
-      who: 'Operações, qualidade e áreas com processo repetitivo',
-      d: 'Desenho, automação e acompanhamento de processos. Cada etapa com dono, prazo e aprovação, sem planilha paralela e sem cobrança por e-mail.',
-      g: ['Processos', 'Aprovações', 'SLA'],
-      f: null,
-    },
-    {
-      n: '05',
-      name: 'Beacon',
-      what: 'Gestor de tráfego',
-      who: 'Negócios que investem em Meta, Google e TikTok Ads',
-      d: 'Gestão de tráfego pago operada com IA. Campanhas, criativos e orçamento ajustados todo dia para custo por lead cair e a receita subir.',
-      g: ['Meta Ads', 'Google Ads', 'IA'],
-      f: null,
-    },
-    {
-      n: '06',
       name: 'Lens',
       what: 'Auditoria financeira',
       who: 'CFOs, controllers, contadores e sócios',
@@ -117,43 +112,7 @@ export class Hub implements AfterViewInit, OnDestroy {
       f: PAGE_PATH.flux,
     },
     {
-      n: '07',
-      name: 'Nexus',
-      what: 'Página de links e cartão digital',
-      who: 'Profissionais, criadores, clínicas e marcas',
-      d: 'Toda a sua presença num link só: redes, WhatsApp, catálogo, agenda e pagamentos. Página própria, métricas de clique e domínio personalizado.',
-      g: ['Link único', 'Métricas', 'Domínio próprio'],
-      f: null,
-    },
-    {
-      n: '08',
-      name: 'Gate',
-      what: 'Credenciador de eventos',
-      who: 'Produtores de eventos, congressos e feiras',
-      d: 'Credenciamento, check-in por QR e controle de acesso em tempo real. Crachá impresso na hora, filas curtas e relatório de presença ao vivo.',
-      g: ['QR Code', 'Check-in', 'Crachás'],
-      f: null,
-    },
-    {
-      n: '09',
-      name: 'Blast',
-      what: 'Disparador de WhatsApp',
-      who: 'Marketing, vendas e cobrança',
-      d: 'Disparos em massa com segmentação, variáveis e fila inteligente. Mensagens que chegam, respostas que caem no CRM e número protegido de bloqueio.',
-      g: ['Massa', 'Segmentação', 'Anti-bloqueio'],
-      f: null,
-    },
-    {
-      n: '10',
-      name: 'Pass',
-      what: 'Bilheteria digital',
-      who: 'Produtores, casas de show e eventos pagos',
-      d: 'Venda de ingressos, pagamentos e repasse num fluxo só. Lotes, cupons, taxas transparentes e ingresso no celular validado pelo Gate.',
-      g: ['Ingressos', 'Pagamentos', 'Lotes'],
-      f: null,
-    },
-    {
-      n: '11',
+      n: '05',
       name: 'Slot',
       what: 'Sistema de agendamento',
       who: 'Clínicas, salões, consultórios e prestadores de serviço',
@@ -191,6 +150,7 @@ export class Hub implements AfterViewInit, OnDestroy {
     this.rt.td.on<PointerEvent>(document, 'pointerdown', (e) => {
       if (!(e.target as Element).closest('.pill')) this.open = -1;
     });
+    $$('.novo').forEach((el) => el.classList.add('fechado'));
     gsap.set('#pt i', { scaleY: 1, transformOrigin: 'top' });
     gsap.set('#ptT', { opacity: 1, letterSpacing: '.45em' });
     this.rt.whenLoaded(() => this.reveal());
@@ -410,25 +370,21 @@ export class Hub implements AfterViewInit, OnDestroy {
         { y: 46, scale: 0.94, duration: 1.4, stagger: 0.12, ease: 'elastic.out(1,.72)' },
         '<',
       )
-      .from(
-        '.novo',
-        {
-          clipPath: 'inset(0 0 100% 0 round 36px)',
-          duration: 1.1,
-          stagger: 0.12,
-          ease: 'expo.out',
-        },
-        '<',
-      )
+      .add(() => this.abreCartoes(), '<')
       .from(
         '.novo-nome i',
         { yPercent: 125, opacity: 0, duration: 0.95, stagger: 0.028, ease: 'expo.out' },
         '-=1',
       )
       .from(
-        '.novo-topo, .novo-what, .novo-d, .novo-tags, .novo-go',
+        '.novo-what, .novo-d, .novo-tags, .novo-go',
         { opacity: 0, y: 16, duration: 0.8, stagger: 0.05, ease: 'expo.out' },
         '-=.9',
+      )
+      .from(
+        '.novo-marca',
+        { opacity: 0, scale: 0.72, duration: 1.1, stagger: 0.12, ease: 'elastic.out(1,.7)' },
+        '-=1.1',
       )
       .add(() => this.brilho(), '-=.7')
       .to('.pills-head', { opacity: 1, duration: 0.8 }, '-=.4')
@@ -458,6 +414,12 @@ export class Hub implements AfterViewInit, OnDestroy {
       duration: 600,
       delay: anime.stagger(14, { start: 1500 }),
       easing: 'easeOutExpo',
+    });
+  }
+
+  private abreCartoes(): void {
+    $$('.novo').forEach((el, i) => {
+      this.rt.td.timeout(() => el.classList.remove('fechado'), i * 120);
     });
   }
 
