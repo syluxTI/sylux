@@ -742,11 +742,10 @@ export class Orbit implements AfterViewInit, OnDestroy {
           .to(word, { letterSpacing: '.6em', duration: 0.6, ease: 'power2.out' }, '<');
       });
     });
-    this.rt.td.on<PageTransitionEvent>(window, 'pageshow', (e) => {
-      if (e.persisted) {
-        gsap.set(bars, { scaleY: 0 });
-        gsap.set(word, { opacity: 0 });
-      }
+    this.rt.onRestore(() => {
+      gsap.killTweensOf([bars, word]);
+      gsap.set(bars, { scaleY: 0 });
+      gsap.set(word, { opacity: 0, letterSpacing: '.3em' });
     });
   }
 }

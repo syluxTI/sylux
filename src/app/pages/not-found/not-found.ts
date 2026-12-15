@@ -207,6 +207,12 @@ export class NotFound implements AfterViewInit, OnDestroy {
       this.scrollRig();
       this.runLoader();
     });
+    this.rt.onRestore(() => {
+      this.leaving = false;
+      gsap.killTweensOf(['#pt i', '#ptT']);
+      gsap.set('#pt i', { scaleY: 0, transformOrigin: 'bottom' });
+      gsap.set('#ptT', { opacity: 0, letterSpacing: '.3em' });
+    });
   }
 
   ngOnDestroy(): void {

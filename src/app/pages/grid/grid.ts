@@ -363,6 +363,12 @@ export class Grid implements AfterViewInit, OnDestroy {
       this.goPage(href);
     });
 
+    this.rt.onRestore(() => {
+      gsap.killTweensOf(['#pt i', '#ptL']);
+      gsap.set('#pt i', { scaleY: 0 });
+      gsap.set('#ptL', { opacity: 0 });
+    });
+
     document.body.classList.add('lock');
     this.rt.whenLoaded(() => {
       this.reveals();

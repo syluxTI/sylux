@@ -21,6 +21,13 @@ export class PageRuntime {
     location.href = href;
   }
 
+  onRestore(reset: () => void): void {
+    this.td.on<PageTransitionEvent>(window, 'pageshow', (e) => {
+      if (e.persisted) reset();
+    });
+    this.td.on(window, 'popstate', () => reset());
+  }
+
   destroy(): void {
     this.td.dispose();
     ScrollTrigger.getAll().forEach((t) => t.kill());

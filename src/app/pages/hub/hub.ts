@@ -154,6 +154,7 @@ export class Hub implements AfterViewInit, OnDestroy {
     gsap.set('#pt i', { scaleY: 1, transformOrigin: 'top' });
     gsap.set('#ptT', { opacity: 1, letterSpacing: '.45em' });
     this.rt.whenLoaded(() => this.reveal());
+    this.rt.onRestore(() => this.resetTrans());
   }
 
   ngOnDestroy(): void {
@@ -342,6 +343,12 @@ export class Hub implements AfterViewInit, OnDestroy {
         { letterSpacing: '.45em', duration: 0.7, ease: 'power2.out' },
         '<',
       );
+  }
+
+  private resetTrans(): void {
+    gsap.killTweensOf(['#pt i', '#ptT']);
+    gsap.set('#pt i', { scaleY: 0, transformOrigin: 'bottom' });
+    gsap.set('#ptT', { opacity: 0, letterSpacing: '.3em' });
   }
 
   private reveal(): void {

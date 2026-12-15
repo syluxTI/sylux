@@ -551,6 +551,11 @@ export class Flux implements AfterViewInit, OnDestroy {
   }
 
   private trans(): void {
+    this.rt.onRestore(() => {
+      gsap.killTweensOf([$('#ptc'), $('#ptcT')]);
+      gsap.set($('#ptc'), { clipPath: 'circle(0% at 50% 50%)' });
+      gsap.set($('#ptcT'), { opacity: 0, letterSpacing: '0em' });
+    });
     $$('[data-trans]').forEach((a) =>
       this.rt.td.on(a, 'click', (e) => {
         const href = a.getAttribute('href');

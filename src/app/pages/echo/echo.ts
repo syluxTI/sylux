@@ -169,6 +169,12 @@ export class Echo implements AfterViewInit, OnDestroy {
         .to('#ptrT', { opacity: 1, duration: 0.4 }, '-=.4');
     });
 
+    this.rt.onRestore(() => {
+      gsap.killTweensOf(['#ptr', '#ptrT']);
+      gsap.set('#ptr', { clipPath: 'circle(0% at 50% 50%)' });
+      gsap.set('#ptrT', { opacity: 0 });
+    });
+
     document.body.classList.add('lock');
     this.rt.whenLoaded(() => {
       this.initGL();

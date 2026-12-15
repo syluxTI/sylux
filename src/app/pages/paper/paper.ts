@@ -756,5 +756,10 @@ export class Paper implements AfterViewInit, OnDestroy {
           .fromTo(mark, { scale: 0.9 }, { scale: 1, duration: 0.7, ease: 'power2.out' }, '<');
       }),
     );
+    this.rt.onRestore(() => {
+      gsap.killTweensOf([bars, mark]);
+      gsap.set(bars, { scaleY: 0 });
+      gsap.set(mark, { opacity: 0, scale: 1 });
+    });
   }
 }
