@@ -1,9 +1,17 @@
-import { AfterViewInit, Component, OnDestroy, ViewEncapsulation } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  OnDestroy,
+  ViewEncapsulation,
+  computed,
+  inject,
+} from '@angular/core';
 import anime from 'animejs';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
 import { $, $$, clamp, lerp, rnd, rndi } from '../../core/dom';
+import { I18nService } from '../../i18n';
 import { PAGE_PATH } from '../../core/page-links';
 import { PageRuntime } from '../../core/page-runtime';
 
@@ -14,7 +22,7 @@ interface RouteItem {
   t: string;
   f: string;
   d: string;
-  g: string[];
+  g: readonly string[];
 }
 
 interface TermLine {
@@ -63,50 +71,62 @@ export class NotFound implements AfterViewInit, OnDestroy {
   protected readonly regions = 12;
   protected readonly path = NotFound.readPath();
 
-  protected readonly routes: RouteItem[] = [
+  private readonly i18n = inject(I18nService);
+
+  protected readonly t = this.i18n.t;
+  protected readonly year = String(new Date().getFullYear());
+
+  protected readonly leadHtml = computed(() =>
+    this.t('notFound.lead', {
+      nodes: this.i18n.formatNumber(this.nodes),
+      regions: this.i18n.formatNumber(this.regions),
+    }),
+  );
+
+  protected readonly routes = computed<readonly RouteItem[]>(() => [
     {
       n: '00',
       t: 'Hub',
       f: PAGE_PATH.hub,
-      d: 'O índice das cinco direções, com rede de partículas reativa, preview flutuante e navegação por teclado.',
-      g: ['Canvas 2D', 'Preview', 'Teclado'],
+      d: this.t('notFound.route.hub.description'),
+      g: this.i18n.list('notFound.route.hub.tags'),
     },
     {
       n: '01',
       t: 'Orbit',
       f: PAGE_PATH.orbit,
-      d: 'Escuridão absoluta e um orbe de 17 mil partículas que colapsa em galáxia conforme você desce.',
-      g: ['WebGL', 'Partículas', 'Scroll horizontal'],
+      d: this.t('notFound.route.orbit.description'),
+      g: this.i18n.list('notFound.route.orbit.tags'),
     },
     {
       n: '02',
       t: 'Paper',
       f: PAGE_PATH.paper,
-      d: 'Luz, papel e um objeto de metal girando sob controle do scroll — e do seu arrasto.',
-      g: ['3D arrastável', 'Editorial', 'Parallax'],
+      d: this.t('notFound.route.paper.description'),
+      g: this.i18n.list('notFound.route.paper.tags'),
     },
     {
       n: '03',
       t: 'Flux',
       f: PAGE_PATH.flux,
-      d: 'Um shader de ruído deformado ocupa a tela inteira e reage ao mouse, com seis cenas na horizontal.',
-      g: ['Shader GLSL', 'Menu radial', 'Snap'],
+      d: this.t('notFound.route.flux.description'),
+      g: this.i18n.list('notFound.route.flux.tags'),
     },
     {
       n: '04',
       t: 'Grid',
       f: PAGE_PATH.grid,
-      d: 'O console de operação: terminal que digita sozinho, topologia 3D girável e command palette em ⌘K.',
-      g: ['Topologia 3D', 'Terminal', '⌘K'],
+      d: this.t('notFound.route.grid.description'),
+      g: this.i18n.list('notFound.route.grid.tags'),
     },
     {
       n: '05',
       t: 'Echo',
       f: PAGE_PATH.echo,
-      d: 'Cinema: um sólido de vidro refrativo flutua enquanto os slides passam com snap vertical.',
-      g: ['Refração', 'Slides', 'Web Audio'],
+      d: this.t('notFound.route.echo.description'),
+      g: this.i18n.list('notFound.route.echo.tags'),
     },
-  ];
+  ]);
 
   private readonly rt = new PageRuntime();
 
@@ -345,7 +365,13 @@ export class NotFound implements AfterViewInit, OnDestroy {
 
     const COUNT = innerWidth < 760 ? 7200 : 15000;
     const wide = innerWidth / innerHeight > 1.05;
-    const target = this.sampleGlyph('404', COUNT, wide ? 4.5 : 4.8, wide ? 2.05 : 0, wide ? 0.62 : 1.2);
+    const target = this.sampleGlyph(
+      '404',
+      COUNT,
+      wide ? 4.5 : 4.8,
+      wide ? 2.05 : 0,
+      wide ? 0.62 : 1.2,
+    );
     const pos = new Float32Array(COUNT * 3);
     const rndA = new Float32Array(COUNT);
     const sc = new Float32Array(COUNT);
@@ -446,7 +472,13 @@ export class NotFound implements AfterViewInit, OnDestroy {
     this.cam.updateProjectionMatrix();
   }
 
-  private sampleGlyph(text: string, count: number, span: number, ox: number, oy: number): Float32Array {
+  private sampleGlyph(
+    text: string,
+    count: number,
+    span: number,
+    ox: number,
+    oy: number,
+  ): Float32Array {
     const W = 900;
     const H = 380;
     const cv = document.createElement('canvas');
@@ -546,9 +578,17 @@ export class NotFound implements AfterViewInit, OnDestroy {
     tl.to('.nav', { opacity: 1, duration: 0.9, ease: 'power2.out' }, 0)
       .from('.nav', { y: -18, duration: 1, ease: 'expo.out' }, 0)
       .to('#eyebrow', { opacity: 1, duration: 0.8 }, 0.1)
-      .from('#eyebrow s', { scaleX: 0, transformOrigin: 'left', duration: 1, ease: 'expo.out' }, 0.1)
+      .from(
+        '#eyebrow s',
+        { scaleX: 0, transformOrigin: 'left', duration: 1, ease: 'expo.out' },
+        0.1,
+      )
       .to('.big .g1', { opacity: 1, duration: 1.1, ease: 'expo.out' }, 0.2)
-      .from('.big .g1', { scale: 1.14, y: 26, filter: 'blur(14px)', duration: 1.5, ease: 'expo.out' }, 0.2)
+      .from(
+        '.big .g1',
+        { scale: 1.14, y: 26, filter: 'blur(14px)', duration: 1.5, ease: 'expo.out' },
+        0.2,
+      )
       .to('.ttl .ln i', { y: 0, duration: 1.3, stagger: 0.1, ease: 'expo.out' }, 0.55)
       .to('#lead', { opacity: 1, duration: 1 }, 0.9)
       .from('#lead', { y: 20, duration: 1.1, ease: 'expo.out' }, 0.9)
@@ -594,10 +634,13 @@ export class NotFound implements AfterViewInit, OnDestroy {
     this.scramble($('#pathOut'), this.path, 1100);
     this.scramble($('#navPath'), this.path, 900);
     const state = $('#pathState');
-    const words = ['varrendo…', 'sem rota', 'sem nó', 'inexistente'];
-    words.forEach((w, i) =>
-      this.rt.td.timeout(() => (state.textContent = w), 400 + i * 420),
-    );
+    const words = [
+      this.t('notFound.request.state.scanning'),
+      this.t('notFound.request.state.noRoute'),
+      this.t('notFound.request.state.noNode'),
+      this.t('notFound.request.state.missing'),
+    ];
+    words.forEach((w, i) => this.rt.td.timeout(() => (state.textContent = w), 400 + i * 420));
   }
 
   private traceId(): void {
@@ -622,11 +665,14 @@ export class NotFound implements AfterViewInit, OnDestroy {
         easing: 'steps(5)',
       });
       if (hard && this.audioOn) this.zap();
-      this.rt.td.timeout(() => {
-        big.classList.remove('gl');
-        gsap.to(this.bgUni.uGlitch, { value: 0, duration: 0.45 });
-        gsap.to(this.dotUni.uGlitch, { value: 0, duration: 0.45 });
-      }, hard ? 300 : 170);
+      this.rt.td.timeout(
+        () => {
+          big.classList.remove('gl');
+          gsap.to(this.bgUni.uGlitch, { value: 0, duration: 0.45 });
+          gsap.to(this.dotUni.uGlitch, { value: 0, duration: 0.45 });
+        },
+        hard ? 300 : 170,
+      );
       this.rt.td.timeout(fire, rnd(2200, 5600));
     };
     this.rt.td.timeout(fire, 1600);
@@ -718,7 +764,12 @@ export class NotFound implements AfterViewInit, OnDestroy {
     this.radar = $<HTMLCanvasElement>('#radar');
     this.rctx = this.radar.getContext('2d') as CanvasRenderingContext2D;
     for (let i = 0; i < this.nodes; i++)
-      this.rnodes.push({ a: Math.random() * Math.PI * 2, r: 0.26 + Math.random() * 0.68, hit: 0, seen: false });
+      this.rnodes.push({
+        a: Math.random() * Math.PI * 2,
+        r: 0.26 + Math.random() * 0.68,
+        hit: 0,
+        seen: false,
+      });
     const resize = () => {
       const d = Math.min(devicePixelRatio, 2);
       const box = this.radar.getBoundingClientRect();
@@ -776,9 +827,7 @@ export class NotFound implements AfterViewInit, OnDestroy {
     ctx.stroke();
 
     this.sweep += 0.016;
-    const grad = ctx.createConicGradient
-      ? ctx.createConicGradient(this.sweep - 0.5, c, c)
-      : null;
+    const grad = ctx.createConicGradient ? ctx.createConicGradient(this.sweep - 0.5, c, c) : null;
     if (grad) {
       grad.addColorStop(0, 'rgba(240,238,230,0)');
       grad.addColorStop(0.07, 'rgba(240,238,230,.05)');
@@ -789,7 +838,12 @@ export class NotFound implements AfterViewInit, OnDestroy {
       ctx.arc(c, c, R, 0, Math.PI * 2);
       ctx.fill();
     }
-    const lg = ctx.createLinearGradient(c, c, c + Math.cos(this.sweep) * R, c + Math.sin(this.sweep) * R);
+    const lg = ctx.createLinearGradient(
+      c,
+      c,
+      c + Math.cos(this.sweep) * R,
+      c + Math.sin(this.sweep) * R,
+    );
     lg.addColorStop(0, 'rgba(240,238,230,.04)');
     lg.addColorStop(1, 'rgba(240,238,230,.4)');
     ctx.strokeStyle = lg;
@@ -889,24 +943,26 @@ export class NotFound implements AfterViewInit, OnDestroy {
     if (this.typed) return;
     this.typed = true;
     this.term = $('#term');
-    const seg = this.path.split('/').filter(Boolean)[0] || 'rota-desconhecida';
+    const seg = this.path.split('/').filter(Boolean)[0] || this.t('notFound.term.unknownPath');
+    const nodes = this.i18n.formatNumber(this.nodes);
+    const regions = this.i18n.formatNumber(this.regions);
     const lines: TermLine[] = [
-      { cls: 'cmd', text: `$ sylux trace --path "${this.path}"`, wait: 140, speed: 14 },
-      { cls: 'dim', text: '  resolvendo via edge-sao1 · anycast', wait: 220, speed: 8 },
-      { cls: 'ok', text: '  ✓ handshake tls1.3 · 18ms', wait: 160, speed: 8 },
-      { cls: 'ok', text: `  ✓ ${this.nodes} nós consultados · ${this.regions} regiões`, wait: 200, speed: 8 },
-      { cls: 'err', text: `  ✕ nenhum nó declara o prefixo "/${seg}"`, wait: 260, speed: 12 },
-      { cls: 'err', text: '  ✕ HTTP 404 · ROUTE_NOT_IN_MESH', wait: 320, speed: 14 },
-      { cls: 'dim', text: '  sessão preservada · orquestrador estável', wait: 300, speed: 8 },
-      { cls: 'cmd', text: '$ sylux route --suggest', wait: 180, speed: 14 },
-      { cls: 'ok', text: '  → /        hub · cinco direções', wait: 90, speed: 7 },
-      { cls: 'ok', text: '  → /orbit   webgl · 17k partículas', wait: 90, speed: 7 },
-      { cls: 'ok', text: '  → /paper   editorial · objeto 3D', wait: 90, speed: 7 },
-      { cls: 'ok', text: '  → /flux    shader · malha líquida', wait: 90, speed: 7 },
-      { cls: 'ok', text: '  → /grid    console · topologia', wait: 90, speed: 7 },
-      { cls: 'ok', text: '  → /echo    cinema · refração', wait: 220, speed: 7 },
-      { cls: 'cmd', text: '$ sylux route --fallback hub', wait: 240, speed: 14 },
-      { cls: 'dim', text: '  aguardando ⏎ para reconectar', wait: 0, speed: 16 },
+      { cls: 'cmd', text: this.t('notFound.term.l01', { path: this.path }), wait: 140, speed: 14 },
+      { cls: 'dim', text: this.t('notFound.term.l02'), wait: 220, speed: 8 },
+      { cls: 'ok', text: this.t('notFound.term.l03'), wait: 160, speed: 8 },
+      { cls: 'ok', text: this.t('notFound.term.l04', { nodes, regions }), wait: 200, speed: 8 },
+      { cls: 'err', text: this.t('notFound.term.l05', { segment: seg }), wait: 260, speed: 12 },
+      { cls: 'err', text: this.t('notFound.term.l06'), wait: 320, speed: 14 },
+      { cls: 'dim', text: this.t('notFound.term.l07'), wait: 300, speed: 8 },
+      { cls: 'cmd', text: this.t('notFound.term.l08'), wait: 180, speed: 14 },
+      { cls: 'ok', text: this.t('notFound.term.l09'), wait: 90, speed: 7 },
+      { cls: 'ok', text: this.t('notFound.term.l10'), wait: 90, speed: 7 },
+      { cls: 'ok', text: this.t('notFound.term.l11'), wait: 90, speed: 7 },
+      { cls: 'ok', text: this.t('notFound.term.l12'), wait: 90, speed: 7 },
+      { cls: 'ok', text: this.t('notFound.term.l13'), wait: 90, speed: 7 },
+      { cls: 'ok', text: this.t('notFound.term.l14'), wait: 220, speed: 7 },
+      { cls: 'cmd', text: this.t('notFound.term.l15'), wait: 240, speed: 14 },
+      { cls: 'dim', text: this.t('notFound.term.l16'), wait: 0, speed: 16 },
     ];
 
     let li = 0;
@@ -945,7 +1001,11 @@ export class NotFound implements AfterViewInit, OnDestroy {
     this.traceId();
     this.scramble($('#big1'), '404', 800, '0123456789');
     gsap.fromTo(this.dotUni.uBurst, { value: 1.4 }, { value: 0, duration: 1.8, ease: 'expo.out' });
-    gsap.fromTo(this.dotUni.uForm, { value: 0.1 }, { value: 1, duration: 2.1, ease: 'power3.inOut' });
+    gsap.fromTo(
+      this.dotUni.uForm,
+      { value: 0.1 },
+      { value: 1, duration: 2.1, ease: 'power3.inOut' },
+    );
     gsap.fromTo(this.bgUni.uGlitch, { value: 1 }, { value: 0, duration: 0.9, ease: 'power2.out' });
     anime({
       targets: '#pathbox',

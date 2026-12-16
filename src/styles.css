@@ -1,4 +1,40 @@
 app-root,
-app-root > * {
+app-root > *:not(sylux-language-switcher) {
   display: contents;
+}
+
+html {
+  text-align: start;
+}
+
+html.rtl body {
+  text-align: start;
+}
+
+html.rtl svg[data-flip='dir'],
+html.rtl .dir-flip {
+  transform: scaleX(-1);
+}
+
+html.rtl .dir-flip-text {
+  unicode-bidi: plaintext;
+}
+
+:where([lang='ar'], [lang='he'], [lang='fa'], [lang='ur']) {
+  font-family: 'Noto Naskh Arabic', 'Segoe UI', 'Inter', sans-serif;
+  letter-spacing: normal;
+}
+
+:where([lang^='ja']) {
+  font-family: 'Inter', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans JP', sans-serif;
+}
+
+:where([lang^='zh']) {
+  font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+}
+
+:where([lang^='ja'], [lang^='zh']) :where(h1, h2, h3, .ln, .ln i) {
+  letter-spacing: 0.02em;
+  word-break: keep-all;
+  line-break: strict;
 }

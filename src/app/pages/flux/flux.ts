@@ -1,7 +1,15 @@
-import { AfterViewInit, Component, OnDestroy, ViewEncapsulation } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  OnDestroy,
+  ViewEncapsulation,
+  computed,
+  inject,
+} from '@angular/core';
 import anime from 'animejs';
 import { gsap } from 'gsap';
 import * as THREE from 'three';
+import { I18nService, onLocaleChange } from '../../i18n';
 import { $, $$, clamp, lerp } from '../../core/dom';
 import { PAGE_PATH } from '../../core/page-links';
 import { PageRuntime } from '../../core/page-runtime';
@@ -29,7 +37,15 @@ interface FluxUniforms {
 })
 export class Flux implements AfterViewInit, OnDestroy {
   protected readonly here = PAGE_PATH.flux;
-  protected readonly scenes = ['Início', 'Problema', 'Malha', 'Escala', 'Planos', 'Fim'];
+  private readonly i18n = inject(I18nService);
+
+  protected readonly t = this.i18n.t;
+  protected readonly list = this.i18n.list;
+  protected readonly year = String(new Date().getFullYear());
+  protected readonly scenes = computed(() => {
+    const names = this.i18n.list('flux.scenes');
+    return names.length ? names : ['', '', '', '', '', ''];
+  });
   protected readonly pages: SwitchPage[] = [
     { t: '01 Orbit', f: PAGE_PATH.orbit },
     { t: '02 Paper', f: PAGE_PATH.paper },
@@ -75,6 +91,21 @@ export class Flux implements AfterViewInit, OnDestroy {
   private mcard!: HTMLElement;
   private mbody!: HTMLElement;
 
+  constructor() {
+    onLocaleChange(this.i18n, () => this.relocalize());
+  }
+
+  protected price(value: number): string {
+    return this.i18n.formatCurrency(value, 'BRL', { maximumFractionDigits: 0 });
+  }
+
+  private relocalize(): void {
+    $$('[data-anim="chars"]').forEach((el) => delete el.dataset['done']);
+    const name = $('#sceneName');
+    if (name) name.textContent = this.scenes()[this.nav.idx] ?? '';
+    this.animateScene(this.nav.idx);
+  }
+
   ngAfterViewInit(): void {
     this.blob = $('#blob');
     this.rt.td.on<MouseEvent>(window, 'mousemove', (e) => {
@@ -92,12 +123,12 @@ export class Flux implements AfterViewInit, OnDestroy {
         this.rnd.setSize(innerWidth, innerHeight);
         this.uni.uRes.value.set(innerWidth, innerHeight);
       }
-      this.nav.max = (this.scenes.length - 1) * innerWidth;
+      this.nav.max = (this.scenes().length - 1) * innerWidth;
       this.nav.target = clamp(this.nav.target, 0, this.nav.max);
     });
 
     this.shell = $('#shell');
-    this.nav.max = (this.scenes.length - 1) * innerWidth;
+    this.nav.max = (this.scenes().length - 1) * innerWidth;
 
     this.rt.td.on<WheelEvent>(
       window,
@@ -126,7 +157,8 @@ export class Flux implements AfterViewInit, OnDestroy {
       this.nav.target = Math.round(this.nav.target / innerWidth) * innerWidth;
     });
     this.rt.td.on<PointerEvent>(window, 'pointermove', (e) => {
-      if (this.down) this.nav.target = clamp(this.st - (e.clientX - this.sx) * 1.6, 0, this.nav.max);
+      if (this.down)
+        this.nav.target = clamp(this.st - (e.clientX - this.sx) * 1.6, 0, this.nav.max);
     });
     this.rt.td.on<KeyboardEvent>(window, 'keydown', (e) => {
       if ($('#mdl').classList.contains('open')) return;
@@ -267,12 +299,16 @@ export class Flux implements AfterViewInit, OnDestroy {
     this.mouseN.y = lerp(this.mouseN.y, this.mouseT.y, 0.06);
     this.uni.uTime.value = this.T;
     this.uni.uMouse.value.set(this.mouseN.x, this.mouseN.y);
-    this.uni.uVel.value = lerp(this.uni.uVel.value, Math.min(Math.abs(this.nav.vel) * 0.045, 0.6), 0.08);
+    this.uni.uVel.value = lerp(
+      this.uni.uVel.value,
+      Math.min(Math.abs(this.nav.vel) * 0.045, 0.6),
+      0.08,
+    );
     this.rnd.render(this.sc, this.cam);
   }
 
   private goTo(i: number): void {
-    this.nav.target = clamp(i, 0, this.scenes.length - 1) * innerWidth;
+    this.nav.target = clamp(i, 0, this.scenes().length - 1) * innerWidth;
   }
 
   private navLoop(): void {
@@ -288,7 +324,7 @@ export class Flux implements AfterViewInit, OnDestroy {
       this.uni.uPush.value = Math.sin(p * Math.PI * 2) * 0.5;
     }
     const i = Math.round(this.nav.x / innerWidth);
-    if (i !== this.nav.idx && i >= 0 && i < this.scenes.length) {
+    if (i !== this.nav.idx && i >= 0 && i < this.scenes().length) {
       this.nav.idx = i;
       this.onScene(i);
     }
@@ -303,7 +339,7 @@ export class Flux implements AfterViewInit, OnDestroy {
   }
 
   private onScene(i: number): void {
-    $('#sceneName').textContent = this.scenes[i];
+    $('#sceneName').textContent = this.scenes()[i];
     $('#sceneIx').textContent = String(i + 1).padStart(2, '0');
     $$('#rail button').forEach((b, k) => b.classList.toggle('on', k === i));
     this.setTheme(this.LIGHT[i]);
@@ -334,7 +370,8 @@ export class Flux implements AfterViewInit, OnDestroy {
         root.setProperty('--glass', this.hexA(fg, 0.06));
       },
     });
-    if (this.glOk) gsap.to(this.uni.uLight, { value: light ? 1 : 0, duration: 1.1, ease: 'power2.inOut' });
+    if (this.glOk)
+      gsap.to(this.uni.uLight, { value: light ? 1 : 0, duration: 1.1, ease: 'power2.inOut' });
   }
 
   private hex2rgb(h: string): number[] {
@@ -414,7 +451,8 @@ export class Flux implements AfterViewInit, OnDestroy {
         easing: 'easeOutExpo',
         update: () =>
           (el.textContent =
-            o.v.toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }) + suf),
+            this.i18n.formatNumber(o.v, { minimumFractionDigits: d, maximumFractionDigits: d }) +
+            suf),
       });
     });
   }
@@ -458,7 +496,13 @@ export class Flux implements AfterViewInit, OnDestroy {
           delay: anime.stagger(55),
           easing: 'spring(1,80,11,0)',
         });
-        anime({ targets: '.rad-halo', scale: [0.8, 3.1], opacity: [0.6, 0], duration: 1100, easing: 'easeOutExpo' });
+        anime({
+          targets: '.rad-halo',
+          scale: [0.8, 3.1],
+          opacity: [0.6, 0],
+          duration: 1100,
+          easing: 'easeOutExpo',
+        });
       } else {
         anime({
           targets: items,
@@ -486,14 +530,14 @@ export class Flux implements AfterViewInit, OnDestroy {
 
   private openM(): void {
     this.mbody.innerHTML = `
-    <div class="kick" style="margin-bottom:12px">Acesso</div>
-    <h3>Entre na malha.</h3>
-    <p>Credenciais em 48h. Comece pelo plano Drop e suba quando o fluxo exigir.</p>
+    <div class="kick" style="margin-bottom:12px">${this.t('flux.modal.kick')}</div>
+    <h3>${this.t('flux.modal.title')}</h3>
+    <p>${this.t('flux.modal.lead')}</p>
     <form id="fm">
-      <div class="in"><input id="a1" type="text" required><label for="a1">Nome</label></div>
-      <div class="in"><input id="a2" type="email" required><label for="a2">E-mail corporativo</label></div>
-      <div class="in"><textarea id="a3"></textarea><label for="a3">O que você quer orquestrar?</label></div>
-      <button class="send" type="submit">Solicitar</button>
+      <div class="in"><input id="a1" type="text" required><label for="a1">${this.t('flux.modal.name')}</label></div>
+      <div class="in"><input id="a2" type="email" required><label for="a2">${this.t('flux.modal.email')}</label></div>
+      <div class="in"><textarea id="a3"></textarea><label for="a3">${this.t('flux.modal.need')}</label></div>
+      <button class="send" type="submit">${this.t('flux.modal.submit')}</button>
     </form>`;
     this.mdl.classList.add('open');
     gsap.fromTo(this.mbg, { opacity: 0 }, { opacity: 1, duration: 0.4 });
@@ -538,14 +582,24 @@ export class Flux implements AfterViewInit, OnDestroy {
       this.rt.td.on(fm, 'submit', (e) => {
         e.preventDefault();
         const b = $('.send', fm);
-        b.textContent = 'Enviando…';
+        b.textContent = this.t('flux.modal.sending');
         this.rt.td.timeout(() => {
           this.mbody.innerHTML = `<div style="text-align:center;padding:14px 0">
         <div style="width:66px;height:66px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;margin:0 auto 20px">
         <svg id="ok" viewBox="0 0 24 24" style="width:26px;height:26px;stroke:var(--fg);fill:none;stroke-width:1.4;stroke-dasharray:40;stroke-dashoffset:40"><path d="M5 13l4 4L19 7"/></svg></div>
-        <h3>Recebido.</h3><p style="color:var(--fg-2);margin-top:10px">Seu acesso entra na próxima leva. Fique de olho no e-mail.</p></div>`;
-          anime({ targets: '#ok', strokeDashoffset: [40, 0], duration: 900, easing: 'easeOutExpo' });
-          if (this.glOk) gsap.fromTo(this.uni.uPush, { value: 2.4 }, { value: 0, duration: 2.2, ease: 'expo.out' });
+        <h3>${this.t('flux.modal.doneTitle')}</h3><p style="color:var(--fg-2);margin-top:10px">${this.t('flux.modal.doneLead')}</p></div>`;
+          anime({
+            targets: '#ok',
+            strokeDashoffset: [40, 0],
+            duration: 900,
+            easing: 'easeOutExpo',
+          });
+          if (this.glOk)
+            gsap.fromTo(
+              this.uni.uPush,
+              { value: 2.4 },
+              { value: 0, duration: 2.2, ease: 'expo.out' },
+            );
         }, 800);
       });
   }
@@ -571,7 +625,12 @@ export class Flux implements AfterViewInit, OnDestroy {
             { clipPath: 'circle(140% at 50% 50%)', duration: 0.95, ease: 'expo.inOut' },
           )
           .to(t, { opacity: 1, duration: 0.4 }, '-=.4')
-          .fromTo(t, { letterSpacing: '0em' }, { letterSpacing: '.3em', duration: 0.8, ease: 'power2.out' }, '<');
+          .fromTo(
+            t,
+            { letterSpacing: '0em' },
+            { letterSpacing: '.3em', duration: 0.8, ease: 'power2.out' },
+            '<',
+          );
       }),
     );
   }

@@ -1,9 +1,17 @@
-import { AfterViewInit, Component, OnDestroy, ViewEncapsulation } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  OnDestroy,
+  ViewEncapsulation,
+  computed,
+  inject,
+} from '@angular/core';
 import anime from 'animejs';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
 import { $, $$, lerp, rnd } from '../../core/dom';
+import { I18nService, onLocaleChange } from '../../i18n';
 import { PAGE_PATH } from '../../core/page-links';
 import { PageRuntime } from '../../core/page-runtime';
 
@@ -20,7 +28,7 @@ interface TopoNode {
   id: string;
   label: string;
   type: 'core' | 'ok' | 'warn' | 'tool';
-  det: Array<[string, string]>;
+  det: Array<readonly [string, string]>;
 }
 
 interface Cmd {
@@ -47,179 +55,186 @@ interface Pulse {
 })
 export class Grid implements AfterViewInit, OnDestroy {
   protected readonly here = PAGE_PATH.grid;
-  protected readonly pages: SwitchPage[] = [
-    { n: '01', t: 'Orbit', d: 'Orbe de partículas', f: PAGE_PATH.orbit },
-    { n: '02', t: 'Paper', d: 'Editorial claro', f: PAGE_PATH.paper },
-    { n: '03', t: 'Flux', d: 'Shader fluido', f: PAGE_PATH.flux },
-    { n: '04', t: 'Grid', d: 'Console OaaS', f: PAGE_PATH.grid },
-    { n: '05', t: 'Echo', d: 'Vidro refrativo', f: PAGE_PATH.echo },
-  ];
+  private readonly i18n = inject(I18nService);
 
-  private readonly BOOT: Array<[string, string]> = [
-    ['init', 'plano de controle sylux v4.2.1'],
-    ['auth', 'credenciais verificadas'],
-    ['mesh', '38 modelos registrados'],
-    ['policy', '14 políticas compiladas'],
-    ['region', 'br-se1 · eu-west1 · us-east2'],
-    ['ready', 'console disponível'],
-  ];
+  protected readonly t = this.i18n.t;
+  protected readonly list = this.i18n.list;
+  protected readonly year = String(new Date().getFullYear());
 
-  private readonly TERMS: Array<Array<[string, string]>> = [
-    [
-      ['$ ', 'sylux deploy --project atlas --policy custo-primeiro'],
-      ['d', '→ compilando grafo de intenção…'],
-      ['d', '→ 7 agentes · 23 ferramentas · 4 políticas'],
-      ['p', '✓ grafo validado em 612ms'],
-      ['d', '→ resolvendo rotas por modelo'],
-      ['hl', '  chat.default    → mistral-l · R$ 1,80/M · p50 120ms'],
-      ['hl', '  chat.complex    → opus-5    · R$ 9,40/M · p50 410ms'],
-      ['hl', '  embed.docs      → bge-m3    · R$ 0,06/M · p50  28ms'],
-      ['p', '✓ publicado em br-se1, eu-west1'],
-      ['d', '  endpoint: https://api.sylux.io/v1/atlas'],
-      ['p', '✓ pronto. 0 downtime.'],
-    ],
-    [
-      ['$ ', 'sylux trace exec_8f21c4 --replay'],
-      ['d', '→ carregando traço assinado…'],
-      ['hl', '  passo 1  intent.parse        18ms   ok'],
-      ['hl', '  passo 2  router.select       11ms   mistral-l'],
-      ['hl', '  passo 3  tool.search         204ms  4 resultados'],
-      ['w', '  passo 4  tool.sql             TIMEOUT após 3000ms'],
-      ['d', '→ fallback acionado por política'],
-      ['hl', '  passo 5  tool.sql.replica    142ms  ok'],
-      ['p', '✓ replay idêntico ao original (hash a91f…)'],
-      ['d', '  custo total: R$ 0,0241 · 14.302 tokens'],
-    ],
-    [
-      ['$ ', 'sylux cost --window 30d --group rota'],
-      ['d', '→ agregando 4,2B de tokens…'],
-      ['hl', '  chat.default   R$ 18.420   −64%'],
-      ['hl', '  chat.complex   R$ 21.880   −38%'],
-      ['hl', '  embed.docs     R$  2.140   −71%'],
-      ['hl', '  vision.ocr     R$  5.760   −52%'],
-      ['d', '→ simulando política alternativa…'],
-      ['p', '✓ economia projetada: R$ 7.410/mês'],
-      ['w', '! 2 rotas acima do orçamento definido'],
-      ['d', '  execute: sylux policy apply budget-guard'],
-    ],
-  ];
+  protected readonly pages = computed<readonly SwitchPage[]>(() => [
+    { n: '01', t: 'Orbit', d: this.t('grid.switch.orbit'), f: PAGE_PATH.orbit },
+    { n: '02', t: 'Paper', d: this.t('grid.switch.paper'), f: PAGE_PATH.paper },
+    { n: '03', t: 'Flux', d: this.t('grid.switch.flux'), f: PAGE_PATH.flux },
+    { n: '04', t: 'Grid', d: this.t('grid.switch.grid'), f: PAGE_PATH.grid },
+    { n: '05', t: 'Echo', d: this.t('grid.switch.echo'), f: PAGE_PATH.echo },
+  ]);
 
-  private readonly LOG_MSG: Array<[string, string]> = [
-    ['i', 'router.select  mistral-l  conf 0.94'],
-    ['i', 'tool.search    204ms  4 hits'],
-    ['i', 'policy.pii     3 campos redigidos'],
-    ['w', 'provider.gx    latência acima do alvo'],
-    ['i', 'cache.hit      embed.docs  0ms'],
-    ['i', 'exec.complete  14.302 tokens'],
-    ['i', 'router.select  opus-5  conf 0.88'],
-    ['w', 'budget.guard   rota chat.complex 82%'],
-    ['i', 'region.shift   eu-west1 → br-se1'],
-    ['i', 'trace.sign     hash a91f3c'],
-    ['i', 'agent.resume   checkpoint 7/12'],
-    ['i', 'vault.apply    residência br'],
-  ];
+  protected readonly compareRows = computed(() =>
+    [1, 2, 3, 4, 5, 6].map((n) => ({
+      op: this.t(`grid.compare.r${n}.op`),
+      yes: this.t(`grid.compare.r${n}.yes`),
+      no: this.t(`grid.compare.r${n}.no`),
+    })),
+  );
 
-  private readonly NODES: TopoNode[] = [
-    {
-      id: 'router',
-      label: 'Mesh Router',
-      type: 'core',
-      det: [
-        ['Decisões/s', '14.280'],
-        ['Modelos', '38'],
-        ['Latência', '11ms'],
-        ['Versão', '4.2.1'],
+  private readonly bootLines = computed<ReadonlyArray<readonly [string, string]>>(() =>
+    (['init', 'auth', 'mesh', 'policy', 'region', 'ready'] as const).map(
+      (id) => [id, this.t(`grid.boot.${id}`)] as const,
+    ),
+  );
+
+  private readonly terms = computed<ReadonlyArray<ReadonlyArray<readonly [string, string]>>>(() => {
+    const line = (cls: string, key: string) => [cls, this.t(key)] as const;
+    return [
+      [
+        line('$ ', 'grid.term.deploy.l01'),
+        line('d', 'grid.term.deploy.l02'),
+        line('d', 'grid.term.deploy.l03'),
+        line('p', 'grid.term.deploy.l04'),
+        line('d', 'grid.term.deploy.l05'),
+        line('hl', 'grid.term.deploy.l06'),
+        line('hl', 'grid.term.deploy.l07'),
+        line('hl', 'grid.term.deploy.l08'),
+        line('p', 'grid.term.deploy.l09'),
+        line('d', 'grid.term.deploy.l10'),
+        line('p', 'grid.term.deploy.l11'),
       ],
-    },
-    {
-      id: 'mistral',
-      label: 'mistral-large',
-      type: 'ok',
-      det: [
-        ['Tráfego', '38%'],
-        ['p50', '120ms'],
-        ['Custo/1M', 'R$ 1,80'],
-        ['Região', 'br-se1'],
+      [
+        line('$ ', 'grid.term.trace.l01'),
+        line('d', 'grid.term.trace.l02'),
+        line('hl', 'grid.term.trace.l03'),
+        line('hl', 'grid.term.trace.l04'),
+        line('hl', 'grid.term.trace.l05'),
+        line('w', 'grid.term.trace.l06'),
+        line('d', 'grid.term.trace.l07'),
+        line('hl', 'grid.term.trace.l08'),
+        line('p', 'grid.term.trace.l09'),
+        line('d', 'grid.term.trace.l10'),
       ],
-    },
-    {
-      id: 'opus',
-      label: 'opus-5',
-      type: 'ok',
-      det: [
-        ['Tráfego', '21%'],
-        ['p50', '410ms'],
-        ['Custo/1M', 'R$ 9,40'],
-        ['Região', 'us-east2'],
+      [
+        line('$ ', 'grid.term.cost.l01'),
+        line('d', 'grid.term.cost.l02'),
+        line('hl', 'grid.term.cost.l03'),
+        line('hl', 'grid.term.cost.l04'),
+        line('hl', 'grid.term.cost.l05'),
+        line('hl', 'grid.term.cost.l06'),
+        line('d', 'grid.term.cost.l07'),
+        line('p', 'grid.term.cost.l08'),
+        line('w', 'grid.term.cost.l09'),
+        line('d', 'grid.term.cost.l10'),
       ],
-    },
-    {
-      id: 'bge',
-      label: 'bge-m3',
-      type: 'ok',
-      det: [
-        ['Tráfego', '17%'],
-        ['p50', '28ms'],
-        ['Custo/1M', 'R$ 0,06'],
-        ['Região', 'br-se1'],
-      ],
-    },
-    {
-      id: 'gx',
-      label: 'provider-gx',
-      type: 'warn',
-      det: [
-        ['Tráfego', '4%'],
-        ['p50', '980ms'],
-        ['Estado', 'degradado'],
-        ['Ação', 'fallback ativo'],
-      ],
-    },
-    {
-      id: 'sql',
-      label: 'tool.sql',
-      type: 'tool',
-      det: [
-        ['Chamadas/min', '2.140'],
-        ['p50', '142ms'],
-        ['Sandbox', 'isolado'],
-        ['Política', 'somente leitura'],
-      ],
-    },
-    {
-      id: 'search',
-      label: 'tool.search',
-      type: 'tool',
-      det: [
-        ['Chamadas/min', '3.890'],
-        ['p50', '204ms'],
-        ['Índice', 'vetorial'],
-        ['Cache', '81% hit'],
-      ],
-    },
-    {
-      id: 'vault',
-      label: 'vault.policy',
-      type: 'core',
-      det: [
-        ['Políticas', '14'],
-        ['Redações/min', '620'],
-        ['Residência', 'BR'],
-        ['Auditoria', 'ativa'],
-      ],
-    },
-    {
-      id: 'lens',
-      label: 'lens.trace',
-      type: 'core',
-      det: [
-        ['Traços/dia', '18M'],
-        ['Retenção', '90 dias'],
-        ['Replay', 'exato'],
-        ['Assinatura', 'ed25519'],
-      ],
-    },
-  ];
+    ];
+  });
+
+  private readonly logMsgs = computed<ReadonlyArray<readonly [string, string]>>(() => {
+    const levels = ['i', 'i', 'i', 'w', 'i', 'i', 'i', 'w', 'i', 'i', 'i', 'i'];
+    return levels.map(
+      (lv, i) => [lv, this.t(`grid.log.m${String(i + 1).padStart(2, '0')}`)] as const,
+    );
+  });
+
+  private readonly nodes = computed<readonly TopoNode[]>(() => {
+    const spec: Array<[string, string, TopoNode['type']]> = [
+      ['router', 'Mesh Router', 'core'],
+      ['mistral', 'mistral-large', 'ok'],
+      ['opus', 'opus-5', 'ok'],
+      ['bge', 'bge-m3', 'ok'],
+      ['gx', 'provider-gx', 'warn'],
+      ['sql', 'tool.sql', 'tool'],
+      ['search', 'tool.search', 'tool'],
+      ['vault', 'vault.policy', 'core'],
+      ['lens', 'lens.trace', 'core'],
+    ];
+    return spec.map(([id, label, type]) => ({
+      id,
+      label,
+      type,
+      det: [1, 2, 3, 4].map(
+        (n) =>
+          [this.t(`grid.node.${id}.d${n}.label`), this.t(`grid.node.${id}.d${n}.value`)] as const,
+      ),
+    }));
+  });
+
+  private readonly cmds = computed<readonly Cmd[]>(() => {
+    const nav = this.t('grid.cmdk.group.navigate');
+    const act = this.t('grid.cmdk.group.actions');
+    const ed = this.t('grid.cmdk.group.editions');
+    return [
+      {
+        g: nav,
+        ic: '→',
+        t: this.t('grid.cmd.topology'),
+        s: '#topologia',
+        k: this.t('grid.cmd.topology.keys'),
+      },
+      {
+        g: nav,
+        ic: '→',
+        t: this.t('grid.cmd.board'),
+        s: '#painel',
+        k: this.t('grid.cmd.board.keys'),
+      },
+      {
+        g: nav,
+        ic: '→',
+        t: this.t('grid.cmd.compare'),
+        s: '#comparativo',
+        k: this.t('grid.cmd.compare.keys'),
+      },
+      {
+        g: nav,
+        ic: '→',
+        t: this.t('grid.cmd.pricing'),
+        s: '#final',
+        k: this.t('grid.cmd.pricing.keys'),
+      },
+      {
+        g: act,
+        ic: '+',
+        t: this.t('grid.cmd.project'),
+        a: 'demo',
+        k: this.t('grid.cmd.project.keys'),
+      },
+      { g: act, ic: '⇅', t: this.t('grid.cmd.tab'), a: 'tab', k: this.t('grid.cmd.tab.keys') },
+      { g: act, ic: '↑', t: this.t('grid.cmd.top'), a: 'top', k: this.t('grid.cmd.top.keys') },
+      {
+        g: ed,
+        ic: '01',
+        t: this.t('grid.cmd.orbit'),
+        h: PAGE_PATH.orbit,
+        k: this.t('grid.cmd.orbit.keys'),
+      },
+      {
+        g: ed,
+        ic: '02',
+        t: this.t('grid.cmd.paper'),
+        h: PAGE_PATH.paper,
+        k: this.t('grid.cmd.paper.keys'),
+      },
+      {
+        g: ed,
+        ic: '03',
+        t: this.t('grid.cmd.flux'),
+        h: PAGE_PATH.flux,
+        k: this.t('grid.cmd.flux.keys'),
+      },
+      {
+        g: ed,
+        ic: '05',
+        t: this.t('grid.cmd.echo'),
+        h: PAGE_PATH.echo,
+        k: this.t('grid.cmd.echo.keys'),
+      },
+      {
+        g: ed,
+        ic: '◇',
+        t: this.t('grid.cmd.hub'),
+        h: PAGE_PATH.hub,
+        k: this.t('grid.cmd.hub.keys'),
+      },
+    ];
+  });
 
   private readonly EDGES: Array<[number, number]> = [
     [0, 1],
@@ -235,21 +250,6 @@ export class Grid implements AfterViewInit, OnDestroy {
     [7, 8],
     [2, 7],
     [4, 1],
-  ];
-
-  private readonly CMDS: Cmd[] = [
-    { g: 'Navegar', ic: '→', t: 'Ir para Topologia', s: '#topologia', k: 'topologia malha nós' },
-    { g: 'Navegar', ic: '→', t: 'Ir para Painel de operação', s: '#painel', k: 'painel dashboard métricas' },
-    { g: 'Navegar', ic: '→', t: 'Ir para Comparativo', s: '#comparativo', k: 'comparativo tabela' },
-    { g: 'Navegar', ic: '→', t: 'Ir para Preços', s: '#final', k: 'preço plano' },
-    { g: 'Ações', ic: '+', t: 'Criar projeto', a: 'demo', k: 'criar projeto console novo' },
-    { g: 'Ações', ic: '⇅', t: 'Trocar aba do terminal', a: 'tab', k: 'terminal aba deploy trace cost' },
-    { g: 'Ações', ic: '↑', t: 'Voltar ao topo', a: 'top', k: 'topo início' },
-    { g: 'Edições', ic: '01', t: 'Abrir Orbit', h: PAGE_PATH.orbit, k: 'orbit partículas' },
-    { g: 'Edições', ic: '02', t: 'Abrir Paper', h: PAGE_PATH.paper, k: 'paper editorial' },
-    { g: 'Edições', ic: '03', t: 'Abrir Flux', h: PAGE_PATH.flux, k: 'flux shader' },
-    { g: 'Edições', ic: '05', t: 'Abrir Echo', h: PAGE_PATH.echo, k: 'echo vidro' },
-    { g: 'Edições', ic: '◇', t: 'Abrir o hub', h: PAGE_PATH.hub, k: 'hub index todas' },
   ];
 
   private readonly rt = new PageRuntime({ bodyClasses: ['lock'] });
@@ -282,11 +282,15 @@ export class Grid implements AfterViewInit, OnDestroy {
   private mbody!: HTMLElement;
 
   private cmdSel = 0;
-  private cmdFiltered: Cmd[] = this.CMDS;
+  private cmdFiltered: readonly Cmd[] = [];
   private cmdk!: HTMLElement;
   private cmdBox!: HTMLElement;
   private cmdBg!: HTMLElement;
   private cmdInput!: HTMLInputElement;
+
+  constructor() {
+    onLocaleChange(this.i18n, () => this.relocaliza());
+  }
 
   ngAfterViewInit(): void {
     $$('.term-bar .tabs button').forEach((b) =>
@@ -398,9 +402,12 @@ export class Grid implements AfterViewInit, OnDestroy {
   private boot(): void {
     const box = $('#bootBox');
     box.innerHTML =
-      this.BOOT.map(
-        (b) => `<div class="boot-line"><b>[${b[0]}]</b><span>${b[1]}</span><span class="ok">ok</span></div>`,
-      ).join('') + '<div class="boot-bar"><i></i></div>';
+      this.bootLines()
+        .map(
+          (b) =>
+            `<div class="boot-line"><b>[${b[0]}]</b><span>${b[1]}</span><span class="ok">ok</span></div>`,
+        )
+        .join('') + '<div class="boot-bar"><i></i></div>';
     const tl = gsap.timeline();
     tl.to('.boot-line', { opacity: 1, duration: 0.28, stagger: 0.17, ease: 'none' })
       .to('.boot-bar i', { scaleX: 1, duration: 1.5, ease: 'power2.inOut' }, 0.25)
@@ -424,7 +431,10 @@ export class Grid implements AfterViewInit, OnDestroy {
   private typeTerm(ix: number): void {
     const body = $('#termBody');
     body.innerHTML = '';
-    const lines = this.TERMS[ix];
+    const source = this.terms()[ix];
+    const lines: Array<readonly [string, string]> = source.map((l, i) =>
+      i === 0 ? (['$', l[1]] as const) : l,
+    );
     let li = 0;
     const nextLine = () => {
       if (li >= lines.length) {
@@ -436,7 +446,8 @@ export class Grid implements AfterViewInit, OnDestroy {
       div.className = cls === '$' ? '' : cls;
       body.appendChild(div);
       if (cls === '$') {
-        div.innerHTML = '<span class="p">$</span> <span class="cmdtxt"></span><span class="caret"></span>';
+        div.innerHTML =
+          '<span class="p">$</span> <span class="cmdtxt"></span><span class="caret"></span>';
         const t = $('.cmdtxt', div);
         let i = 0;
         const int = this.rt.td.interval(() => {
@@ -451,30 +462,32 @@ export class Grid implements AfterViewInit, OnDestroy {
       } else {
         div.textContent = txt;
         div.style.opacity = '0';
-        anime({ targets: div, opacity: [0, 1], translateX: [-6, 0], duration: 280, easing: 'easeOutQuad' });
+        anime({
+          targets: div,
+          opacity: [0, 1],
+          translateX: [-6, 0],
+          duration: 280,
+          easing: 'easeOutQuad',
+        });
         li++;
         this.rt.td.timeout(nextLine, rnd(130, 300));
       }
     };
-    const first = lines[0];
-    lines[0] = ['$', first[1]];
     nextLine();
   }
 
   private startTicker(): void {
-    const items: Array<[string, string, string]> = [
-      ['tokens/min', '2.94M', '+18,4%'],
-      ['p50', '140ms', 'estável'],
-      ['custo/1M', 'R$ 4,20', '−61%'],
-      ['rotas ativas', '1.284', '+42'],
-      ['uptime 30d', '99,99%', 'ok'],
-      ['regiões', '12', 'todas no ar'],
-      ['fallbacks', '0,3%', 'baixo'],
-      ['deriva', 'nenhuma', 'ok'],
-    ];
+    const items: Array<[string, string, string]> = (
+      ['tpm', 'p50', 'cost', 'routes', 'uptime', 'regions', 'fallbacks', 'drift'] as const
+    ).map((id) => [
+      this.t(`grid.ticker.${id}.label`),
+      this.t(`grid.ticker.${id}.value`),
+      this.t(`grid.ticker.${id}.note`),
+    ]);
     const html = `<div class="tk">${items
       .map((i) => `<span>${i[0]} <b>${i[1]}</b> <i>${i[2]}</i></span>`)
       .join('')}</div>`;
+    gsap.killTweensOf('.tk');
     $('#ticker').innerHTML = html + html;
     const w = $('.tk').offsetWidth;
     gsap.to('.tk', {
@@ -490,15 +503,21 @@ export class Grid implements AfterViewInit, OnDestroy {
     const box = $('#logs');
     let k = 0;
     const push = () => {
-      const [lv, msg] = this.LOG_MSG[k % this.LOG_MSG.length];
+      const [lv, msg] = this.logMsgs()[k % this.logMsgs().length];
       k++;
       const d = new Date();
       const el = document.createElement('div');
       el.className = 'log';
-      el.innerHTML = `<span class="t">${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}</span>
-      <span class="lv ${lv}">${lv === 'i' ? 'INFO' : 'WARN'}</span><span class="m">${msg}</span>`;
+      el.innerHTML = `<span class="t">${this.i18n.formatTime(d, true)}</span>
+      <span class="lv ${lv}">${lv === 'i' ? this.t('grid.log.info') : this.t('grid.log.warn')}</span><span class="m">${msg}</span>`;
       box.appendChild(el);
-      anime({ targets: el, opacity: [0, 1], translateY: [8, 0], duration: 420, easing: 'easeOutQuad' });
+      anime({
+        targets: el,
+        opacity: [0, 1],
+        translateY: [8, 0],
+        duration: 420,
+        easing: 'easeOutQuad',
+      });
       while (box.children.length > 9) box.removeChild(box.firstChild!);
       this.rt.td.timeout(push, rnd(900, 2100));
     };
@@ -530,8 +549,19 @@ export class Grid implements AfterViewInit, OnDestroy {
       start: 'top 90%',
       once: true,
       onEnter: () => {
-        anime({ targets: line, strokeDashoffset: [len, 0], duration: 1600, easing: 'easeInOutQuad' });
-        anime({ targets: area, opacity: [0, 1], duration: 1200, delay: 400, easing: 'easeOutQuad' });
+        anime({
+          targets: line,
+          strokeDashoffset: [len, 0],
+          duration: 1600,
+          easing: 'easeInOutQuad',
+        });
+        anime({
+          targets: area,
+          opacity: [0, 1],
+          duration: 1200,
+          delay: 400,
+          easing: 'easeOutQuad',
+        });
       },
     });
   }
@@ -547,7 +577,9 @@ export class Grid implements AfterViewInit, OnDestroy {
       ['flux-vis', 19],
       ['haiku', 14],
     ];
-    $('#bars').innerHTML = data.map((d) => `<i data-h="${d[1]}" title="${d[0]}: ${d[1]}%"></i>`).join('');
+    $('#bars').innerHTML = data
+      .map((d) => `<i data-h="${d[1]}" title="${d[0]}: ${d[1]}%"></i>`)
+      .join('');
     $('#barsX').innerHTML = data.map((d) => `<span>${d[0].slice(0, 6)}</span>`).join('');
     ScrollTrigger.create({
       trigger: '#bars',
@@ -565,31 +597,38 @@ export class Grid implements AfterViewInit, OnDestroy {
     });
   }
 
-  private buildRows(): void {
+  private rowsHtml(): { regioes: string; orcamento: string } {
     const reg: Array<[string, number]> = [
       ['br-se1', 99.99],
       ['eu-west1', 99.98],
       ['us-east2', 99.99],
       ['ap-south1', 99.92],
     ];
-    $('#regions').innerHTML = reg
+    const regioes = reg
       .map(
         (r) => `<div class="row"><span class="nm">${r[0]}</span>
-    <span class="pg"><i data-w="${(r[1] - 99.8) / 0.2}"></i></span><span class="vl">${r[1].toFixed(2)}%</span></div>`,
+    <span class="pg"><i data-w="${(r[1] - 99.8) / 0.2}"></i></span><span class="vl">${this.i18n.formatPercent(r[1] / 100, 2)}</span></div>`,
       )
       .join('');
     const bud: Array<[string, number]> = [
-      ['inferência', 62],
-      ['embeddings', 14],
-      ['ferramentas', 9],
-      ['armazenamento', 4],
+      [this.t('grid.board.budget.inference'), 62],
+      [this.t('grid.board.budget.embeddings'), 14],
+      [this.t('grid.board.budget.tools'), 9],
+      [this.t('grid.board.budget.storage'), 4],
     ];
-    $('#budget').innerHTML = bud
+    const orcamento = bud
       .map(
         (b) => `<div class="row"><span class="nm">${b[0]}</span>
-    <span class="pg"><i data-w="${b[1] / 100}"></i></span><span class="vl">${b[1]}%</span></div>`,
+    <span class="pg"><i data-w="${b[1] / 100}"></i></span><span class="vl">${this.i18n.formatPercent(b[1] / 100)}</span></div>`,
       )
       .join('');
+    return { regioes, orcamento };
+  }
+
+  private buildRows(): void {
+    const { regioes, orcamento } = this.rowsHtml();
+    $('#regions').innerHTML = regioes;
+    $('#budget').innerHTML = orcamento;
     ScrollTrigger.create({
       trigger: '#regions',
       start: 'top 88%',
@@ -604,6 +643,25 @@ export class Grid implements AfterViewInit, OnDestroy {
         });
       },
     });
+  }
+
+  private relocaliza(): void {
+    const regions = $('#regions');
+    const budget = $('#budget');
+    if (!regions || !budget) return;
+    const preenchido = $$('.row .pg i', regions).some(
+      (el) => el.style.transform && el.style.transform !== 'none',
+    );
+    const { regioes, orcamento } = this.rowsHtml();
+    regions.innerHTML = regioes;
+    budget.innerHTML = orcamento;
+    if (preenchido) {
+      $$('.row .pg i').forEach((el) => {
+        el.style.transform = `scaleX(${el.dataset['w']})`;
+      });
+    }
+    this.startTicker();
+    if (this.cmdk?.classList.contains('open')) this.renderCmds(this.cmdInput.value);
   }
 
   private counters(): void {
@@ -624,8 +682,11 @@ export class Grid implements AfterViewInit, OnDestroy {
             update: () => {
               el.textContent =
                 el.dataset.fmt === 'compact'
-                  ? (o.v / 1e6).toFixed(2) + 'M'
-                  : o.v.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+                  ? this.i18n.formatCompact(o.v)
+                  : this.i18n.formatNumber(o.v, {
+                      minimumFractionDigits: dec,
+                      maximumFractionDigits: dec,
+                    });
             },
           });
         },
@@ -649,15 +710,21 @@ export class Grid implements AfterViewInit, OnDestroy {
     this.tS.add(group);
 
     const gold = Math.PI * (3 - Math.sqrt(5));
-    this.NODES.forEach((n, i) => {
-      const y = 1 - (i / (this.NODES.length - 1)) * 2;
+    this.nodes().forEach((n, i) => {
+      const y = 1 - (i / (this.nodes().length - 1)) * 2;
       const r = Math.sqrt(Math.max(0, 1 - y * y));
       const th = gold * i;
       const R = n.type === 'core' && i === 0 ? 0 : 3.1;
       const p = new THREE.Vector3(Math.cos(th) * r * R, y * R * 0.8, Math.sin(th) * r * R);
       this.NPOS.push(p);
       const col =
-        n.type === 'core' ? 0x0d0d0c : n.type === 'ok' ? 0x1c7f4e : n.type === 'warn' ? 0x9a6b12 : 0x8a8a86;
+        n.type === 'core'
+          ? 0x0d0d0c
+          : n.type === 'ok'
+            ? 0x1c7f4e
+            : n.type === 'warn'
+              ? 0x9a6b12
+              : 0x8a8a86;
       const size = n.type === 'core' ? (i === 0 ? 0.44 : 0.3) : 0.24;
       const m = new THREE.Mesh(
         new THREE.SphereGeometry(size, 32, 32),
@@ -704,7 +771,8 @@ export class Grid implements AfterViewInit, OnDestroy {
     this.pulses.geometry.setAttribute('position', new THREE.BufferAttribute(pp, 3));
     const pulseState: Pulse[] = [];
     this.pulses.userData.t = pulseState;
-    for (let i = 0; i < PC; i++) pulseState.push({ e: i % this.EDGES.length, p: Math.random(), s: rnd(0.12, 0.34) });
+    for (let i = 0; i < PC; i++)
+      pulseState.push({ e: i % this.EDGES.length, p: Math.random(), s: rnd(0.12, 0.34) });
     group.add(this.pulses);
 
     this.tS.add(new THREE.AmbientLight(0xffffff, 0.8));
@@ -719,7 +787,7 @@ export class Grid implements AfterViewInit, OnDestroy {
     this.tS.userData.group = group;
 
     const ui = $('#topoUi');
-    this.NODES.forEach((n, i) => {
+    this.nodes().forEach((n, i) => {
       const c = document.createElement('div');
       c.className = 'topo-chip';
       c.textContent = n.label;
@@ -799,7 +867,9 @@ export class Grid implements AfterViewInit, OnDestroy {
 
     this.nodeMeshes.forEach((m, i) => {
       m.scale.setScalar(this.hovered === i ? 1.45 : 1);
-      m.userData.halo.scale.setScalar(this.hovered === i ? 1.3 : 1 + Math.sin(this.tt * 1.1 + i * 0.7) * 0.07);
+      m.userData.halo.scale.setScalar(
+        this.hovered === i ? 1.3 : 1 + Math.sin(this.tt * 1.1 + i * 0.7) * 0.07,
+      );
       m.userData.halo.material.opacity = this.hovered === i ? 0.2 : 0.08;
     });
 
@@ -811,8 +881,8 @@ export class Grid implements AfterViewInit, OnDestroy {
         this.hovered = ix;
         const tip = $('#tip');
         if (ix !== null) {
-          const n = this.NODES[ix];
-          tip.innerHTML = `<b>${n.label}</b><span>${n.det[0][0]} ${n.det[0][1]} · clique para abrir</span>`;
+          const n = this.nodes()[ix];
+          tip.innerHTML = `<b>${n.label}</b><span>${n.det[0][0]} ${n.det[0][1]} · ${this.t('grid.topo.openHint')}</span>`;
           tip.style.opacity = '1';
         } else tip.style.opacity = '0';
       }
@@ -836,7 +906,11 @@ export class Grid implements AfterViewInit, OnDestroy {
       c.style.left = (v.x * 0.5 + 0.5) * st.clientWidth + 'px';
       c.style.top = (-v.y * 0.5 + 0.5) * st.clientHeight - 26 + 'px';
       c.style.opacity = String(
-        v.z < 1 && (this.hovered === null || this.hovered === i) ? (this.NODES[i].type === 'core' ? 1 : 0.72) : 0,
+        v.z < 1 && (this.hovered === null || this.hovered === i)
+          ? this.nodes()[i].type === 'core'
+            ? 1
+            : 0.72
+          : 0,
       );
     });
 
@@ -878,22 +952,23 @@ export class Grid implements AfterViewInit, OnDestroy {
   }
 
   private openNode(i: number): void {
-    const n = this.NODES[i];
-    this.openMdl(`<div class="lbl">Nó · ${n.type}</div><h3>${n.label}</h3>
-    <p>Estado consolidado nas últimas 24 horas de operação na malha.</p>
+    const n = this.nodes()[i];
+    const label = this.t('grid.node.label', { type: this.t(`grid.topo.type.${n.type}`) });
+    this.openMdl(`<div class="lbl">${label}</div><h3>${n.label}</h3>
+    <p>${this.t('grid.node.lead')}</p>
     <div class="kv">${n.det.map((d) => `<div><span>${d[0]}</span><span>${d[1]}</span></div>`).join('')}</div>
-    <button class="go2" style="margin-top:22px" data-modal="demo">Abrir no console</button>`);
+    <button class="go2" style="margin-top:22px" data-modal="demo">${this.t('grid.node.cta')}</button>`);
   }
 
   private demoHTML(): string {
     return `
-  <div class="lbl">Novo projeto</div><h3>Abrir console</h3>
-  <p>Criamos seu projeto, a chave e um endpoint compatível com OpenAI em menos de um minuto.</p>
+  <div class="lbl">${this.t('grid.modal.label')}</div><h3>${this.t('grid.modal.title')}</h3>
+  <p>${this.t('grid.modal.lead')}</p>
   <form id="fm">
-    <div class="fi"><input id="g1" type="text" required><label for="g1">Nome do projeto</label></div>
-    <div class="fi"><input id="g2" type="email" required><label for="g2">E-mail corporativo</label></div>
-    <div class="fi"><textarea id="g3"></textarea><label for="g3">Carga esperada</label></div>
-    <button class="go2" type="submit">Criar projeto</button>
+    <div class="fi"><input id="g1" type="text" required><label for="g1">${this.t('grid.modal.name')}</label></div>
+    <div class="fi"><input id="g2" type="email" required><label for="g2">${this.t('grid.modal.email')}</label></div>
+    <div class="fi"><textarea id="g3"></textarea><label for="g3">${this.t('grid.modal.load')}</label></div>
+    <button class="go2" type="submit">${this.t('grid.modal.submit')}</button>
   </form>`;
   }
 
@@ -909,15 +984,15 @@ export class Grid implements AfterViewInit, OnDestroy {
       this.rt.td.on(fm, 'submit', (e) => {
         e.preventDefault();
         const b = $('.go2', fm);
-        b.textContent = 'Provisionando…';
+        b.textContent = this.t('grid.modal.sending');
         this.rt.td.timeout(() => {
-          this.mbody.innerHTML = `<div class="lbl">Pronto</div><h3>Projeto criado</h3>
-        <p>Seu endpoint está no ar. Copie a chave e troque a base URL do seu SDK.</p>
+          this.mbody.innerHTML = `<div class="lbl">${this.t('grid.modal.doneLabel')}</div><h3>${this.t('grid.modal.doneTitle')}</h3>
+        <p>${this.t('grid.modal.doneLead')}</p>
         <div class="kv">
-          <div><span>endpoint</span><span>api.sylux.io/v1/novo</span></div>
-          <div><span>região</span><span>br-se1</span></div>
-          <div><span>chave</span><span>syl_live_••••••3f2a</span></div>
-          <div><span>plano</span><span>Signal · 1M tokens</span></div>
+          <div><span>${this.t('grid.modal.done.endpoint')}</span><span>api.sylux.io/v1/novo</span></div>
+          <div><span>${this.t('grid.modal.done.region')}</span><span>br-se1</span></div>
+          <div><span>${this.t('grid.modal.done.key')}</span><span>syl_live_••••••3f2a</span></div>
+          <div><span>${this.t('grid.modal.done.plan')}</span><span>${this.t('grid.modal.done.planValue')}</span></div>
         </div>`;
           anime({
             targets: this.mbody.querySelectorAll('h3,p,.kv div'),
@@ -933,7 +1008,9 @@ export class Grid implements AfterViewInit, OnDestroy {
 
   private renderCmds(q = ''): void {
     const ql = q.toLowerCase().trim();
-    this.cmdFiltered = this.CMDS.filter((c) => !ql || (c.t + ' ' + c.k + ' ' + c.g).toLowerCase().includes(ql));
+    this.cmdFiltered = this.cmds().filter(
+      (c) => !ql || (c.t + ' ' + c.k + ' ' + c.g).toLowerCase().includes(ql),
+    );
     this.cmdSel = 0;
     let html = '',
       last = '';
@@ -943,9 +1020,15 @@ export class Grid implements AfterViewInit, OnDestroy {
         last = c.g;
       }
       html += `<div class="cmdk-it${i === 0 ? ' sel' : ''}" data-i="${i}"><span class="ic">${c.ic}</span>${c.t}
-      <span class="sub">${c.h ? 'página' : c.s ? 'seção' : 'ação'}</span></div>`;
+      <span class="sub">${
+        c.h
+          ? this.t('grid.cmdk.kind.page')
+          : c.s
+            ? this.t('grid.cmdk.kind.section')
+            : this.t('grid.cmdk.kind.action')
+      }</span></div>`;
     });
-    if (!this.cmdFiltered.length) html = '<div class="cmdk-sec">Nenhum resultado</div>';
+    if (!this.cmdFiltered.length) html = `<div class="cmdk-sec">${this.t('grid.cmdk.empty')}</div>`;
     $('#cmdList').innerHTML = html;
   }
 
@@ -999,7 +1082,11 @@ export class Grid implements AfterViewInit, OnDestroy {
     this.rt.td.timeout(() => {
       if (c.s) {
         const el = $(c.s);
-        if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' });
+        if (el)
+          window.scrollTo({
+            top: el.getBoundingClientRect().top + scrollY - 80,
+            behavior: 'smooth',
+          });
       }
       if (c.a === 'demo') this.openMdl(this.demoHTML());
       if (c.a === 'top') window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1064,7 +1151,11 @@ export class Grid implements AfterViewInit, OnDestroy {
         this.rt.td.on(a, 'click', (e) => {
           e.preventDefault();
           const el = $(h);
-          if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' });
+          if (el)
+            window.scrollTo({
+              top: el.getBoundingClientRect().top + scrollY - 80,
+              behavior: 'smooth',
+            });
         });
     });
   }
@@ -1072,8 +1163,7 @@ export class Grid implements AfterViewInit, OnDestroy {
   private clock(): void {
     this.rt.td.interval(() => {
       const d = new Date();
-      $('#clock').textContent =
-        `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')} BRT`;
+      $('#clock').textContent = this.i18n.formatTime(d, true);
     }, 1000);
   }
 }

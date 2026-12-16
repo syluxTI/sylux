@@ -1,9 +1,17 @@
-import { AfterViewInit, Component, OnDestroy, ViewEncapsulation } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  OnDestroy,
+  ViewEncapsulation,
+  computed,
+  inject,
+} from '@angular/core';
 import anime from 'animejs';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
 import { $, $$, lerp } from '../../core/dom';
+import { I18nService, onLocaleChange } from '../../i18n';
 import { PAGE_PATH } from '../../core/page-links';
 import { PageRuntime } from '../../core/page-runtime';
 
@@ -33,13 +41,23 @@ interface OrbUniforms {
 })
 export class Orbit implements AfterViewInit, OnDestroy {
   protected readonly here = PAGE_PATH.orbit;
-  protected readonly pages: SwitchPage[] = [
-    { n: '01', t: 'Orbit', d: 'Orbe de partículas · scroll horizontal', f: PAGE_PATH.orbit },
-    { n: '02', t: 'Paper', d: 'Editorial claro · câmera 3D por scroll', f: PAGE_PATH.paper },
-    { n: '03', t: 'Flux', d: 'Shader fluido · menu radial', f: PAGE_PATH.flux },
-    { n: '04', t: 'Grid', d: 'Console OaaS · malha arrastável', f: PAGE_PATH.grid },
-    { n: '05', t: 'Echo', d: 'Vidro refrativo · slides verticais', f: PAGE_PATH.echo },
-  ];
+  private readonly i18n = inject(I18nService);
+
+  protected readonly t = this.i18n.t;
+  protected readonly list = this.i18n.list;
+  protected readonly year = String(new Date().getFullYear());
+
+  protected readonly pages = computed<readonly SwitchPage[]>(() => [
+    { n: '01', t: 'Orbit', d: this.t('orbit.switch.orbit'), f: PAGE_PATH.orbit },
+    { n: '02', t: 'Paper', d: this.t('orbit.switch.paper'), f: PAGE_PATH.paper },
+    { n: '03', t: 'Flux', d: this.t('orbit.switch.flux'), f: PAGE_PATH.flux },
+    { n: '04', t: 'Grid', d: this.t('orbit.switch.grid'), f: PAGE_PATH.grid },
+    { n: '05', t: 'Echo', d: this.t('orbit.switch.echo'), f: PAGE_PATH.echo },
+  ]);
+
+  protected readonly freePrice = computed(() => this.price(0));
+  protected readonly meshMonthly = computed(() => this.price(890));
+  protected readonly meshYearly = computed(() => this.price(712));
 
   private readonly rt = new PageRuntime({ bodyClasses: ['is-locked'] });
 
@@ -64,6 +82,22 @@ export class Orbit implements AfterViewInit, OnDestroy {
   private clock = { t: 0, last: performance.now() };
 
   private countersDone = new WeakSet<HTMLElement>();
+
+  constructor() {
+    onLocaleChange(this.i18n, () => this.relocalizeManifesto());
+  }
+
+  private price(value: number): string {
+    return this.i18n.formatCurrency(value, 'BRL', { maximumFractionDigits: 0 });
+  }
+
+  private relocalizeManifesto(): void {
+    const el = $('#manifestoText');
+    if (!el) return;
+    el.textContent = this.t('orbit.manifesto');
+    this.splitWords(el);
+    ScrollTrigger.refresh();
+  }
 
   ngAfterViewInit(): void {
     gsap.set('#nav', { xPercent: -50, y: -140 });
@@ -323,7 +357,11 @@ export class Orbit implements AfterViewInit, OnDestroy {
       )
       .to(chars, { y: -120, duration: 0.8, stagger: 0.03, ease: 'expo.inOut' }, '+=.12')
       .to('.ld-bar,.ld-meta', { opacity: 0, duration: 0.4 }, '<')
-      .to($$('#ldCurtain i'), { scaleY: 1, duration: 0.75, stagger: 0.06, ease: 'expo.inOut' }, '-=.35')
+      .to(
+        $$('#ldCurtain i'),
+        { scaleY: 1, duration: 0.75, stagger: 0.06, ease: 'expo.inOut' },
+        '-=.35',
+      )
       .set('#loader', { display: 'none' })
       .to(
         $$('#ldCurtain i'),
@@ -341,7 +379,11 @@ export class Orbit implements AfterViewInit, OnDestroy {
     gsap.to('#nav', { y: 0, duration: 1.2, ease: 'expo.out', delay: 0.5 });
     const tl = gsap.timeline();
     tl.to('.hero .ln i', { y: 0, duration: 1.35, stagger: 0.1, ease: 'expo.out' })
-      .to('.hero .reveal-up', { y: 0, opacity: 1, duration: 1, stagger: 0.07, ease: 'expo.out' }, '-=.95')
+      .to(
+        '.hero .reveal-up',
+        { y: 0, opacity: 1, duration: 1, stagger: 0.07, ease: 'expo.out' },
+        '-=.95',
+      )
       .to('.scroll-hint', { opacity: 1, duration: 0.8 }, '-=.6')
       .from('#fab', { scale: 0, opacity: 0, duration: 0.9, ease: 'back.out(1.8)' }, '-=.6');
     this.startCounters();
@@ -376,13 +418,14 @@ export class Orbit implements AfterViewInit, OnDestroy {
 
   private setupManifesto(): void {
     const el = $('#manifestoText');
-    const words = this.splitWords(el);
+    this.splitWords(el);
     ScrollTrigger.create({
       trigger: el,
       start: 'top 78%',
       end: 'bottom 45%',
       scrub: true,
       onUpdate: (s) => {
+        const words = $$('.w', el);
         const n = Math.round(s.progress * words.length);
         words.forEach((w, i) => w.classList.toggle('lit', i < n));
       },
@@ -490,7 +533,7 @@ export class Orbit implements AfterViewInit, OnDestroy {
             duration: 2.2,
             ease: 'power3.out',
             onUpdate: () => {
-              el.textContent = o.v.toLocaleString('pt-BR', {
+              el.textContent = this.i18n.formatNumber(o.v, {
                 minimumFractionDigits: dec,
                 maximumFractionDigits: dec,
               });
@@ -563,7 +606,12 @@ export class Orbit implements AfterViewInit, OnDestroy {
       end: 'max',
       onUpdate: (s) => {
         const y = s.scroll();
-        gsap.to('#nav', { xPercent: -50, y: y > last && y > 400 ? -130 : 0, duration: 0.6, ease: 'power3.out' });
+        gsap.to('#nav', {
+          xPercent: -50,
+          y: y > last && y > 400 ? -130 : 0,
+          duration: 0.6,
+          ease: 'power3.out',
+        });
         last = y;
       },
     });
@@ -707,14 +755,25 @@ export class Orbit implements AfterViewInit, OnDestroy {
     this.rt.td.on($('#form'), 'submit', (e) => {
       e.preventDefault();
       const btn = $('.modal-submit');
-      btn.textContent = 'Enviando...';
+      btn.textContent = this.t('orbit.modal.sending');
       this.rt.td.timeout(() => {
         $('#modalForm').style.display = 'none';
         const ok = $('#modalOk');
         ok.style.display = '';
-        btn.textContent = 'Reservar horário';
-        anime({ targets: '#okCheck', strokeDashoffset: [40, 0], duration: 900, easing: 'easeOutExpo' });
-        anime({ targets: '.ok-ring', scale: [0.6, 1], opacity: [0, 1], duration: 800, easing: 'spring(1,80,10,0)' });
+        btn.textContent = this.t('orbit.modal.submit');
+        anime({
+          targets: '#okCheck',
+          strokeDashoffset: [40, 0],
+          duration: 900,
+          easing: 'easeOutExpo',
+        });
+        anime({
+          targets: '.ok-ring',
+          scale: [0.6, 1],
+          opacity: [0, 1],
+          duration: 800,
+          easing: 'spring(1,80,10,0)',
+        });
         anime({
           targets: '#modalOk h3,#modalOk p',
           opacity: [0, 1],
@@ -723,7 +782,12 @@ export class Orbit implements AfterViewInit, OnDestroy {
           delay: anime.stagger(80, { start: 200 }),
           easing: 'easeOutExpo',
         });
-        if (this.uni) gsap.fromTo(this.uni.uBurst, { value: 1.2 }, { value: 0, duration: 2.4, ease: 'expo.out' });
+        if (this.uni)
+          gsap.fromTo(
+            this.uni.uBurst,
+            { value: 1.2 },
+            { value: 0, duration: 2.4, ease: 'expo.out' },
+          );
       }, 900);
     });
   }

@@ -1,9 +1,18 @@
-import { AfterViewInit, Component, OnDestroy, ViewEncapsulation, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  OnDestroy,
+  ViewEncapsulation,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import anime from 'animejs';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
 import { $, $$ } from '../../core/dom';
+import { I18nService, onLocaleChange } from '../../i18n';
 import { PageRuntime } from '../../core/page-runtime';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -53,7 +62,7 @@ interface Linha {
 interface Perfil {
   titulo: string;
   texto: string;
-  itens: string[];
+  itens: readonly string[];
 }
 
 interface Cena {
@@ -77,144 +86,137 @@ export class HorsePass implements AfterViewInit, OnDestroy {
   protected readonly url = 'https://horsepass.sylux.com.br';
 
   protected readonly cargaFora = signal(false);
-  protected readonly cargaRotulo = signal('Preparando o evento');
+  private readonly i18n = inject(I18nService);
+
+  protected readonly t = this.i18n.t;
+  protected readonly cargaRotulo = signal('');
   protected readonly claro = signal(false);
   protected readonly perfil = signal(0);
   protected readonly virado = signal(false);
 
-  protected readonly marqueeDuplo: string[];
+  protected readonly marqueeDuplo = computed(() => {
+    const termos = this.i18n.list('horsepass.marquee');
+    return [...termos, ...termos];
+  });
   protected readonly segmentos: Segmento[] = [];
-  protected readonly horas: Hora[] = [];
   protected readonly qr: number[] = [];
 
-  protected readonly numeros: Numero[] = [
-    {
-      alvo: 5,
-      rotulo: 'Perfis de acesso',
-      texto: 'Admin, líder, caixa, vendedor e credenciador, cada rota com o seu papel declarado.',
-    },
-    {
-      alvo: 4,
-      rotulo: 'Resultados de validação',
-      texto: 'Válido, já utilizado, inválido e não verificado. Nunca uma dúvida na porta.',
-    },
-    {
-      alvo: 3,
-      rotulo: 'Plataformas',
-      texto: 'Instala como aplicativo em Android, iOS e desktop, sem loja e sem download pesado.',
-    },
-    {
-      alvo: 1,
-      rotulo: 'QR por ingresso',
-      texto:
-        'Assinado, de uso único e auditado. A decisão é sempre do servidor, nunca do aparelho.',
-    },
-  ];
+  protected readonly metaTotal = computed(() =>
+    this.i18n.formatCurrency(META, 'BRL', { maximumFractionDigits: 0 }),
+  );
+  protected readonly progressoMeta = computed(() => this.i18n.formatPercent(PAGO / META));
 
-  protected readonly recursos: Recurso[] = [
+  protected readonly numeros = computed<readonly Numero[]>(() =>
+    (
+      [
+        [5, 'profiles'],
+        [4, 'results'],
+        [3, 'platforms'],
+        [1, 'qr'],
+      ] as const
+    ).map(([alvo, id]) => ({
+      alvo,
+      rotulo: this.t(`horsepass.numbers.${id}.label`),
+      texto: this.t(`horsepass.numbers.${id}.text`),
+    })),
+  );
+
+  protected readonly recursos = computed<readonly Recurso[]>(() => [
     {
-      titulo: 'Leitor de QR',
-      texto:
-        'Câmera traseira, foco contínuo e resposta em sólido. O conteúdo do QR nunca aparece em log.',
+      titulo: this.t('horsepass.feature.scanner.title'),
+      texto: this.t('horsepass.feature.scanner.text'),
       traco: [
         'M3 8V5a2 2 0 012-2h3M21 8V5a2 2 0 00-2-2h-3M3 16v3a2 2 0 002 2h3M21 16v3a2 2 0 01-2 2h-3',
         'M3 12h18',
       ],
     },
     {
-      titulo: 'Busca manual',
-      texto: 'QR perdido não trava a fila: achou pelo nome ou documento, credenciou e seguiu.',
+      titulo: this.t('horsepass.feature.search.title'),
+      texto: this.t('horsepass.feature.search.text'),
       traco: ['M20 20l-3.5-3.5'],
       circulo: [11, 11, 7],
     },
     {
-      titulo: 'Caixa e vendas',
-      texto:
-        'Vendedor lança, caixa recebe, líder aprova. Cada pagamento muda o estado do pedido na hora.',
+      titulo: this.t('horsepass.feature.cashier.title'),
+      texto: this.t('horsepass.feature.cashier.text'),
       traco: ['M16 12h3M2.5 10h19'],
       retangulo: [2.5, 6, 19, 13, 3],
     },
     {
-      titulo: 'Papel em toda rota',
-      texto:
-        'Nenhum endpoint autenticado sem perfil declarado. O documento completo nunca sai da API.',
+      titulo: this.t('horsepass.feature.roles.title'),
+      texto: this.t('horsepass.feature.roles.text'),
       traco: ['M12 3l7 3v5c0 4.2-2.9 8-7 10-4.1-2-7-5.8-7-10V6l7-3z', 'M9.5 12l1.8 1.8 3.4-3.6'],
     },
     {
-      titulo: 'Avisos no celular',
-      texto:
-        'Instalado na tela inicial, o app avisa venda nova e marco de meta batido sem abrir o painel.',
+      titulo: this.t('horsepass.feature.push.title'),
+      texto: this.t('horsepass.feature.push.text'),
       traco: ['M18 8a6 6 0 10-12 0c0 7-2.5 8-2.5 8h17S18 15 18 8z', 'M10.3 20a2 2 0 003.4 0'],
     },
     {
-      titulo: 'Auditoria',
-      texto: 'Importação, aprovação, check-in e estorno viram registro com autor, hora e motivo.',
+      titulo: this.t('horsepass.feature.audit.title'),
+      texto: this.t('horsepass.feature.audit.text'),
       traco: ['M5 4h11l4 4v12H5z', 'M9 10h7M9 14h7M9 18h4'],
     },
-  ];
+  ]);
 
-  protected readonly marcos: Marco[] = [
-    { rotulo: 'Primeiro lote fechado', valor: 'R$ 50 mil', alvo: 50000, atingido: true },
-    { rotulo: 'Equipe no azul', valor: 'R$ 120 mil', alvo: 120000, atingido: true },
-    { rotulo: 'Meta do dia', valor: 'R$ 180 mil', alvo: 180000, atingido: true },
-    { rotulo: 'Meta do evento', valor: 'R$ 250 mil', alvo: 250000, atingido: false },
-  ];
+  protected readonly marcos = computed<readonly Marco[]>(() =>
+    (
+      [
+        [50000, 1],
+        [120000, 2],
+        [180000, 3],
+        [250000, 4],
+      ] as const
+    ).map(([alvo, n]) => ({
+      rotulo: this.t(`horsepass.goal.milestone${n}`),
+      valor: this.i18n.formatCurrency(alvo, 'BRL', {
+        maximumFractionDigits: 0,
+        notation: 'compact',
+      }),
+      alvo,
+      atingido: alvo <= PAGO,
+    })),
+  );
 
-  protected readonly ranking: Linha[] = [
-    { pos: 1, ordem: '01', nome: 'Marina Alves', valor: 'R$ 48.200', voce: false },
-    { pos: 2, ordem: '02', nome: 'Você', valor: 'R$ 41.750', voce: true },
-    { pos: 3, ordem: '03', nome: 'Caio Fontes', valor: 'R$ 33.900', voce: false },
-    { pos: 4, ordem: '04', nome: 'Rafa Lima', valor: 'R$ 26.400', voce: false },
-  ];
+  protected readonly ranking = computed<readonly Linha[]>(() =>
+    (
+      [
+        [1, 'Marina Alves', 48200, false],
+        [2, '', 41750, true],
+        [3, 'Caio Fontes', 33900, false],
+        [4, 'Rafa Lima', 26400, false],
+      ] as Array<[number, string, number, boolean]>
+    ).map(([pos, nome, valor, voce]) => ({
+      pos,
+      ordem: String(pos).padStart(2, '0'),
+      nome: voce ? this.t('horsepass.hourly.you') : nome,
+      valor: this.i18n.formatCurrency(valor, 'BRL', { maximumFractionDigits: 0 }),
+      voce,
+    })),
+  );
 
-  protected readonly garantias = [
-    'Uso único, verificado no servidor a cada leitura.',
-    'Funciona com QR externo de parceiros, sem reemissão.',
-    'Documento mascarado na tela e em qualquer resposta da API.',
-  ];
+  protected readonly garantias = computed(() => this.i18n.list('horsepass.ticket.guarantees'));
 
-  protected readonly perfis: Perfil[] = [
-    {
-      titulo: 'Admin',
-      texto:
-        'Enxerga o evento inteiro: importações, equipe, produtos, ingressos e os registros de auditoria.',
-      itens: [
-        'Visão geral',
-        'Credenciamento',
-        'Vendas',
-        'Equipe',
-        'Produtos',
-        'Evento',
-        'Importações',
-        'Ingressos',
-        'Logs',
-      ],
-    },
-    {
-      titulo: 'Líder',
-      texto:
-        'Acompanha o ritmo da equipe, aprova os pagamentos que quitaram saldo e cobra o ranking.',
-      itens: ['Visão geral', 'Vendas', 'Ranking', 'Aprovações', 'Clientes', 'Credenciar'],
-    },
-    {
-      titulo: 'Caixa',
-      texto:
-        'Recebe o pagamento no balcão, confere o saldo do pedido e devolve o comprovante na hora.',
-      itens: ['Caixa', 'Clientes', 'Ranking', 'Início'],
-    },
-    {
-      titulo: 'Vendedor',
-      texto:
-        'Lança a venda, vê a própria comissão e disputa o ranking com a meta da equipe à vista.',
-      itens: ['Clientes', 'Vendas', 'Minhas vendas', 'Ranking'],
-    },
-    {
-      titulo: 'Credenciador',
-      texto:
-        'Fica na porta: lê o QR, resolve pela busca manual quando falta o código e imprime a pulseira.',
-      itens: ['Credenciar', 'Clientes', 'Ranking', 'Início'],
-    },
-  ];
+  protected readonly horas = computed<readonly Hora[]>(() => {
+    const valores = [6, 11, 19, 32, 48, 66, 92, 118, 97, 74, 51, 28];
+    const topo = Math.max(...valores);
+    return valores.map((v, i) => ({
+      altura: Math.max(8, Math.round((v / topo) * 100)),
+      agora: i === 7,
+      titulo: this.t('horsepass.hourly.tooltip', {
+        hour: String(14 + i).padStart(2, '0'),
+        count: this.i18n.formatNumber(v),
+      }),
+    }));
+  });
+
+  protected readonly perfis = computed<readonly Perfil[]>(() =>
+    (['admin', 'leader', 'cashier', 'seller', 'gate'] as const).map((id) => ({
+      titulo: this.t(`horsepass.profile.${id}.title`),
+      texto: this.t(`horsepass.profile.${id}.text`),
+      itens: this.i18n.list(`horsepass.profile.${id}.items`),
+    })),
+  );
 
   private readonly rt = new PageRuntime();
   private readonly lento = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -226,21 +228,11 @@ export class HorsePass implements AfterViewInit, OnDestroy {
   private abriu = false;
 
   constructor() {
-    const termos = [
-      'Credenciamento',
-      'Validação de QR',
-      'Busca por documento',
-      'Caixa',
-      'Ranking da equipe',
-      'Meta ao vivo',
-      'Auditoria',
-      'PWA instalável',
-      'Importação de planilha',
-    ];
-    this.marqueeDuplo = [...termos, ...termos];
+    this.cargaRotulo.set(this.t('horsepass.loading.step1'));
+    onLocaleChange(this.i18n, () => ScrollTrigger.refresh());
 
     const cheios = Math.floor((PAGO / META) * TOTAL_SEG);
-    const marcos = this.marcos.map((m) =>
+    const marcos = this.marcos().map((m) =>
       Math.min(TOTAL_SEG - 1, Math.round((m.alvo / META) * TOTAL_SEG) - 1),
     );
     for (let i = 0; i < TOTAL_SEG; i += 1) {
@@ -251,16 +243,6 @@ export class HorsePass implements AfterViewInit, OnDestroy {
         ponta: i === cheios,
       });
     }
-
-    const valores = [6, 11, 19, 32, 48, 66, 92, 118, 97, 74, 51, 28];
-    const topo = Math.max(...valores);
-    valores.forEach((v, i) => {
-      this.horas.push({
-        altura: Math.max(8, Math.round((v / topo) * 100)),
-        agora: i === 7,
-        titulo: `${String(14 + i).padStart(2, '0')}h, ${v} check-ins`,
-      });
-    });
 
     this.montaQr();
   }
@@ -664,7 +646,11 @@ export class HorsePass implements AfterViewInit, OnDestroy {
     if (this.abriu) return;
     this.abriu = true;
 
-    const etapas = ['Preparando o evento', 'Conferindo credenciais', 'Abrindo o portão'];
+    const etapas = [
+      this.t('horsepass.loading.step1'),
+      this.t('horsepass.loading.step2'),
+      this.t('horsepass.loading.step3'),
+    ];
     let i = 0;
     this.giro = this.rt.td.interval(() => {
       i = (i + 1) % etapas.length;
@@ -840,7 +826,7 @@ export class HorsePass implements AfterViewInit, OnDestroy {
             duration: 1700,
             easing: 'cubicBezier(0.16, 1, 0.3, 1)',
             update: () => {
-              el.textContent = Math.round(estado.v * escala).toLocaleString('pt-BR');
+              el.textContent = this.i18n.formatNumber(Math.round(estado.v * escala));
             },
           });
         },

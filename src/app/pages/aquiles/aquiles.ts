@@ -1,9 +1,18 @@
-import { AfterViewInit, Component, OnDestroy, ViewEncapsulation, signal } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  OnDestroy,
+  ViewEncapsulation,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import anime from 'animejs';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
 import { $, $$, clamp, lerp } from '../../core/dom';
+import { I18nService, onLocaleChange } from '../../i18n';
 import { PageRuntime } from '../../core/page-runtime';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -58,9 +67,6 @@ interface Cena {
   cor: (hex: number, claro: boolean) => void;
 }
 
-const FRASE =
-  'Um CRM não precisa ser um banco de dados com botões. Precisa saber o que vem agora, para quem, e por quê. O Aquiles faz isso — e quase nada além disso.';
-
 @Component({
   selector: 'page-aquiles',
   templateUrl: './aquiles.html',
@@ -73,68 +79,61 @@ export class Aquiles implements AfterViewInit, OnDestroy {
   protected readonly cargaFora = signal(false);
   protected readonly aberto = signal(false);
   protected readonly fabVisivel = signal(false);
-  protected readonly recado = signal('Resposta em até 1 dia útil.');
+  private readonly i18n = inject(I18nService);
 
-  protected readonly frase = FRASE.split(/\s+/);
+  protected readonly t = this.i18n.t;
+  protected readonly year = String(new Date().getFullYear());
+  protected readonly recado = signal('');
 
-  protected readonly links = [
-    { href: '#produto', texto: 'Produto' },
-    { href: '#malha', texto: 'A malha' },
-    { href: '#fluxo', texto: 'Método' },
-    { href: '#planos', texto: 'Planos' },
-  ];
+  protected readonly frase = computed(() => this.t('aquiles.method.statement').split(/\s+/));
 
-  protected readonly tags = [
-    'Funis',
-    'WhatsApp',
-    'Automações',
-    'Atendimento',
-    'BI em tempo real',
-    'LGPD',
-  ];
+  protected readonly links = computed(() => [
+    { href: '#produto', texto: this.t('aquiles.nav.product') },
+    { href: '#malha', texto: this.t('aquiles.nav.mesh') },
+    { href: '#fluxo', texto: this.t('aquiles.nav.method') },
+    { href: '#planos', texto: this.t('aquiles.nav.plans') },
+  ]);
 
-  protected readonly selos = ['p50 140ms', '38 modelos', '12 regiões', 'SOC 2'];
+  protected readonly tags = computed(() => this.i18n.list('aquiles.hero.tags'));
 
-  protected readonly blocos: Bloco[] = [
+  protected readonly selos = computed(() => this.i18n.list('aquiles.mesh.badges'));
+
+  protected readonly blocos = computed<readonly Bloco[]>(() => [
     {
       n: '01',
-      titulo: 'Contatos',
-      cursor: 'contatos',
-      texto:
-        'Pessoas e empresas com histórico, dono e próxima ação sempre à vista — sem abrir outra aba.',
+      titulo: this.t('aquiles.block.contacts.title'),
+      cursor: this.t('aquiles.block.contacts.cursor'),
+      texto: this.t('aquiles.block.contacts.text'),
       circulos: [[12, 8, 3.4]],
       traco: ['M4.5 20a7.5 7.5 0 0 1 15 0'],
     },
     {
       n: '02',
-      titulo: 'Funis',
-      cursor: 'funis',
-      texto:
-        'Arraste, solte e veja o valor do estágio mudar no mesmo quadro. Cada funil com as suas regras.',
+      titulo: this.t('aquiles.block.pipelines.title'),
+      cursor: this.t('aquiles.block.pipelines.cursor'),
+      texto: this.t('aquiles.block.pipelines.text'),
       traco: ['M3 5h18l-7 8v6l-4 2v-8Z'],
     },
     {
       n: '03',
-      titulo: 'Atividades',
-      cursor: 'atividades',
-      texto:
-        'Tarefas, ligações e reuniões no fluxo de quem vende — não no relatório de quem cobra.',
+      titulo: this.t('aquiles.block.activities.title'),
+      cursor: this.t('aquiles.block.activities.cursor'),
+      texto: this.t('aquiles.block.activities.text'),
       retangulos: [[3.5, 4.5, 17, 16, 3]],
       traco: ['M8 3v3M16 3v3M3.5 10h17M9 14.5l2 2 4-4'],
     },
     {
       n: '04',
-      titulo: 'Atendimento',
-      cursor: 'atendimento',
-      texto: 'WhatsApp, e-mail e chat numa caixa só, com fila, dono e tempo de resposta visível.',
+      titulo: this.t('aquiles.block.support.title'),
+      cursor: this.t('aquiles.block.support.cursor'),
+      texto: this.t('aquiles.block.support.text'),
       traco: ['M20.5 12a8.5 8.5 0 1 1-4.3-7.4', 'M4.2 19.8 5.6 16', 'M8.5 12h7'],
     },
     {
       n: '05',
-      titulo: 'Automações',
-      cursor: 'automações',
-      texto:
-        'Gatilho, condição, ação. Sem código, sem fila escondida e com histórico de cada disparo.',
+      titulo: this.t('aquiles.block.automations.title'),
+      cursor: this.t('aquiles.block.automations.cursor'),
+      texto: this.t('aquiles.block.automations.text'),
       circulos: [
         [6, 6, 2.4],
         [18, 18, 2.4],
@@ -143,46 +142,45 @@ export class Aquiles implements AfterViewInit, OnDestroy {
     },
     {
       n: '06',
-      titulo: 'BI',
-      cursor: 'bi',
-      texto:
-        'Indicadores que você monta, salva e compartilha — lendo o dado vivo, não o export de ontem.',
+      titulo: this.t('aquiles.block.bi.title'),
+      cursor: this.t('aquiles.block.bi.cursor'),
+      texto: this.t('aquiles.block.bi.text'),
       traco: ['M4 20V10M10 20V4M16 20v-7M22 20H2'],
     },
-  ];
+  ]);
 
-  protected readonly planos: Plano[] = [
+  protected readonly planos = computed<readonly Plano[]>(() => [
     {
-      nome: '01 · Base',
-      preco: '149',
+      nome: this.t('aquiles.plan.base.name'),
+      preco: this.i18n.formatNumber(149),
       moeda: true,
-      texto: 'Até 3 pessoas, 1 funil, atendimento em uma caixa e BI essencial.',
-      acao: 'Começar',
-      acaoCursor: 'assinar',
+      texto: this.t('aquiles.plan.base.text'),
+      acao: this.t('aquiles.plan.base.action'),
+      acaoCursor: this.t('aquiles.cursor.subscribe'),
       destaque: false,
-      cursor: 'base',
+      cursor: this.t('aquiles.plan.base.cursor'),
     },
     {
-      nome: '02 · Escala',
-      preco: '449',
+      nome: this.t('aquiles.plan.scale.name'),
+      preco: this.i18n.formatNumber(449),
       moeda: true,
-      texto: 'Time inteiro, funis ilimitados, automações, WhatsApp oficial e SLA.',
-      acao: 'Começar',
-      acaoCursor: 'assinar',
+      texto: this.t('aquiles.plan.scale.text'),
+      acao: this.t('aquiles.plan.scale.action'),
+      acaoCursor: this.t('aquiles.cursor.subscribe'),
       destaque: true,
-      cursor: 'escala',
+      cursor: this.t('aquiles.plan.scale.cursor'),
     },
     {
-      nome: '03 · Malha',
-      preco: 'sob medida',
+      nome: this.t('aquiles.plan.mesh.name'),
+      preco: this.t('aquiles.plan.mesh.price'),
       moeda: false,
-      texto: 'Multiempresa, API dedicada, modelos próprios e implantação assistida.',
-      acao: 'Falar com o time',
-      acaoCursor: 'falar',
+      texto: this.t('aquiles.plan.mesh.text'),
+      acao: this.t('aquiles.plan.mesh.action'),
+      acaoCursor: this.t('aquiles.cursor.talk'),
       destaque: false,
-      cursor: 'malha',
+      cursor: this.t('aquiles.plan.mesh.cursor'),
     },
-  ];
+  ]);
 
   private readonly rt = new PageRuntime();
   private readonly fino = matchMedia('(hover: hover) and (pointer: fine)').matches;
@@ -195,6 +193,11 @@ export class Aquiles implements AfterViewInit, OnDestroy {
   private renderer: THREE.WebGLRenderer | null = null;
   private vaiPara: (destino: number, duracao?: number) => void = () => {};
   private devolve: HTMLElement | null = null;
+
+  constructor() {
+    this.recado.set(this.t('aquiles.sheet.hint'));
+    onLocaleChange(this.i18n, () => this.relocalizaFrase());
+  }
 
   ngAfterViewInit(): void {
     this.docEl.setAttribute('data-tema', 'escuro');
@@ -281,10 +284,15 @@ export class Aquiles implements AfterViewInit, OnDestroy {
     const nome = $<HTMLInputElement>('#f-nome').value.trim();
     const mail = $<HTMLInputElement>('#f-mail').value.trim();
     if (!nome || !/.+@.+\..+/.test(mail)) {
-      this.recado.set('Preencha o nome e um e-mail válido.');
+      this.recado.set(this.t('aquiles.sheet.invalid'));
       return;
     }
-    this.recado.set(`Recebido, ${nome}. O time responde em até 1 dia útil.`);
+    this.recado.set(this.t('aquiles.sheet.received', { name: nome }));
+  }
+
+  private relocalizaFrase(): void {
+    this.recado.set(this.t('aquiles.sheet.hint'));
+    ScrollTrigger.refresh();
   }
 
   private aplicaTema(tema: string): void {
@@ -1115,13 +1123,13 @@ export class Aquiles implements AfterViewInit, OnDestroy {
 
   private ligaContadores(): void {
     const formatos: Record<string, (v: number) => string> = {
-      milhar: (v) => Math.round(v).toLocaleString('pt-BR'),
+      milhar: (v) => this.i18n.formatNumber(Math.round(v)),
       decimal: (v) =>
-        (v / 10).toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+        this.i18n.formatNumber(v / 10, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
       decimal1: (v) =>
-        v.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
+        this.i18n.formatNumber(v, { minimumFractionDigits: 1, maximumFractionDigits: 1 }),
       decimal2: (v) =>
-        v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+        this.i18n.formatNumber(v, { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
     };
 
     $$('[data-conta]').forEach((el) => {

@@ -1,9 +1,17 @@
-import { AfterViewInit, Component, OnDestroy, ViewEncapsulation } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  OnDestroy,
+  ViewEncapsulation,
+  computed,
+  inject,
+} from '@angular/core';
 import anime from 'animejs';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
 import { $, $$, lerp } from '../../core/dom';
+import { I18nService, onLocaleChange } from '../../i18n';
 import { PAGE_PATH } from '../../core/page-links';
 import { PageRuntime } from '../../core/page-runtime';
 
@@ -19,7 +27,7 @@ interface SwitchPage {
 interface Spec {
   k: string;
   v: string;
-  d: Array<[string, string]>;
+  d: Array<readonly [string, string]>;
 }
 
 @Component({
@@ -30,66 +38,29 @@ interface Spec {
 })
 export class Paper implements AfterViewInit, OnDestroy {
   protected readonly here = PAGE_PATH.paper;
-  protected readonly pages: SwitchPage[] = [
-    { n: '01', t: 'Orbit', d: 'Orbe de partículas · scroll horizontal', f: PAGE_PATH.orbit },
-    { n: '02', t: 'Paper', d: 'Editorial claro · câmera 3D por scroll', f: PAGE_PATH.paper },
-    { n: '03', t: 'Flux', d: 'Shader fluido · menu radial', f: PAGE_PATH.flux },
-    { n: '04', t: 'Grid', d: 'Console OaaS · malha arrastável', f: PAGE_PATH.grid },
-    { n: '05', t: 'Echo', d: 'Vidro refrativo · slides verticais', f: PAGE_PATH.echo },
-  ];
+  private readonly i18n = inject(I18nService);
 
-  protected readonly specs: Spec[] = [
-    {
-      k: 'Latência',
-      v: '140 ms de overhead p50',
-      d: [
-        ['p50', '140 ms'],
-        ['p95', '310 ms'],
-        ['p99', '640 ms'],
-        ['Região', 'São Paulo · br-se1'],
-      ],
-    },
-    {
-      k: 'Modelos',
-      v: '38 modelos em malha ativa',
-      d: [
-        ['Texto', '21 modelos'],
-        ['Visão', '9 modelos'],
-        ['Áudio', '5 modelos'],
-        ['Embeddings', '3 modelos'],
-      ],
-    },
-    {
-      k: 'Disponibilidade',
-      v: '99,99% com crédito em SLA',
-      d: [
-        ['SLA mensal', '99,99%'],
-        ['Crédito', '10% por 0,1% abaixo'],
-        ['Janela de manutenção', 'Zero downtime'],
-        ['Status', 'status.sylux.io'],
-      ],
-    },
-    {
-      k: 'Conformidade',
-      v: 'SOC 2 Tipo II · ISO 27001 · LGPD',
-      d: [
-        ['Residência', 'BR, EU, US'],
-        ['Retenção', 'Configurável de 0 a 365 dias'],
-        ['Criptografia', 'AES-256 em repouso'],
-        ['PII', 'Redação automática'],
-      ],
-    },
-    {
-      k: 'Integração',
-      v: 'SDK em 6 linguagens + OpenAPI',
-      d: [
-        ['Linguagens', 'TS, Python, Go, Rust, Java, Ruby'],
-        ['Protocolos', 'REST, gRPC, SSE, WebSocket'],
-        ['Compatibilidade', 'Drop-in OpenAI'],
-        ['Tempo de setup', 'Abaixo de 9 minutos'],
-      ],
-    },
-  ];
+  protected readonly t = this.i18n.t;
+  protected readonly year = String(new Date().getFullYear());
+
+  protected readonly pages = computed<readonly SwitchPage[]>(() => [
+    { n: '01', t: 'Orbit', d: this.t('paper.switch.orbit'), f: PAGE_PATH.orbit },
+    { n: '02', t: 'Paper', d: this.t('paper.switch.paper'), f: PAGE_PATH.paper },
+    { n: '03', t: 'Flux', d: this.t('paper.switch.flux'), f: PAGE_PATH.flux },
+    { n: '04', t: 'Grid', d: this.t('paper.switch.grid'), f: PAGE_PATH.grid },
+    { n: '05', t: 'Echo', d: this.t('paper.switch.echo'), f: PAGE_PATH.echo },
+  ]);
+
+  protected readonly specs = computed<readonly Spec[]>(() =>
+    (['latency', 'models', 'uptime', 'compliance', 'integration'] as const).map((id) => ({
+      k: this.t(`paper.spec.${id}.key`),
+      v: this.t(`paper.spec.${id}.value`),
+      d: [1, 2, 3, 4].map(
+        (n) =>
+          [this.t(`paper.spec.${id}.d${n}.label`), this.t(`paper.spec.${id}.d${n}.value`)] as const,
+      ),
+    })),
+  );
 
   private readonly rt = new PageRuntime({ bodyClasses: ['lock'] });
 
@@ -128,6 +99,31 @@ export class Paper implements AfterViewInit, OnDestroy {
     return String(n).padStart(2, '0');
   }
 
+  constructor() {
+    onLocaleChange(this.i18n, () => this.relocalizeQuote());
+  }
+
+  private relocalizeQuote(): void {
+    const q = $('#quoteText');
+    if (!q) return;
+    q.textContent = this.t('paper.quote.text');
+    this.splitQuote(q);
+    ScrollTrigger.refresh();
+  }
+
+  private splitQuote(el: HTMLElement): HTMLElement[] {
+    const words = (el.textContent ?? '').trim().split(/\s+/);
+    el.replaceChildren(
+      ...words.flatMap((word, i) => {
+        const span = document.createElement('span');
+        span.className = 'w';
+        span.textContent = word;
+        return i ? [document.createTextNode(' '), span] : [span];
+      }),
+    );
+    return $$('.w', el);
+  }
+
   ngAfterViewInit(): void {
     this.ring = $('#ring');
     this.dot = $('#dot');
@@ -152,7 +148,9 @@ export class Paper implements AfterViewInit, OnDestroy {
     this.mbg = $('.modal-bg', this.modal);
     this.sheet = $('.sheet', this.modal);
     this.mBody = $('#mBody');
-    $$('[data-modal]').forEach((b) => this.rt.td.on(b, 'click', () => this.openModal(this.formHTML())));
+    $$('[data-modal]').forEach((b) =>
+      this.rt.td.on(b, 'click', () => this.openModal(this.formHTML())),
+    );
     this.rt.td.on<MouseEvent>(this.modal, 'click', (e) => {
       if ((e.target as HTMLElement).closest('[data-close]')) this.closeModal();
     });
@@ -418,9 +416,21 @@ export class Paper implements AfterViewInit, OnDestroy {
       this.manualY += this.dragVel;
       this.dragVel *= 0.94;
     }
-    this.obj.rotation.y = lerp(this.obj.rotation.y, this.scrollRot + this.manualY + this.tilt.y, 0.07);
-    this.obj.rotation.x = lerp(this.obj.rotation.x, this.tilt.x + Math.sin(this.T * 0.4) * 0.04, 0.07);
-    this.obj.position.y = lerp(this.obj.position.y, this.scrollY3 + Math.sin(this.T * 0.6) * 0.06, 0.07);
+    this.obj.rotation.y = lerp(
+      this.obj.rotation.y,
+      this.scrollRot + this.manualY + this.tilt.y,
+      0.07,
+    );
+    this.obj.rotation.x = lerp(
+      this.obj.rotation.x,
+      this.tilt.x + Math.sin(this.T * 0.4) * 0.04,
+      0.07,
+    );
+    this.obj.position.y = lerp(
+      this.obj.position.y,
+      this.scrollY3 + Math.sin(this.T * 0.6) * 0.06,
+      0.07,
+    );
     this.obj.position.z = lerp(this.obj.position.z, this.scrollZ, 0.07);
     this.obj.children.forEach((c) => {
       if (c.userData.spin) c.rotation.z += dt * c.userData.spin;
@@ -546,16 +556,15 @@ export class Paper implements AfterViewInit, OnDestroy {
       });
     });
 
-    const q = $('#quoteText'),
-      words = q.textContent!.trim().split(/\s+/);
-    q.innerHTML = words.map((w) => `<span class="w">${w}</span>`).join(' ');
-    const ws = $$('.w', q);
+    const q = $('#quoteText');
+    this.splitQuote(q);
     ScrollTrigger.create({
       trigger: q,
       start: 'top 80%',
       end: 'bottom 50%',
       scrub: true,
       onUpdate: (s) => {
+        const ws = $$('.w', q);
         const n = Math.round(s.progress * ws.length);
         ws.forEach((w, i) => w.classList.toggle('lit', i < n));
       },
@@ -579,7 +588,10 @@ export class Paper implements AfterViewInit, OnDestroy {
       scrollTrigger: { trigger: '.panels-head', start: 'top 85%' },
     });
 
-    ScrollTrigger.create({ start: 60, onToggle: (s) => $('#nav').classList.toggle('stuck', s.isActive) });
+    ScrollTrigger.create({
+      start: 60,
+      onToggle: (s) => $('#nav').classList.toggle('stuck', s.isActive),
+    });
 
     ScrollTrigger.create({
       trigger: '.end',
@@ -658,22 +670,22 @@ export class Paper implements AfterViewInit, OnDestroy {
 
   private formHTML(): string {
     return `
-  <div class="kicker">Acesso antecipado</div>
-  <h3>Reserve seu<br>lugar na malha.</h3>
-  <p>Enviamos credenciais em até 48h para equipes aprovadas. Sem cartão.</p>
+  <div class="kicker">${this.t('paper.modal.kicker')}</div>
+  <h3>${this.t('paper.modal.title')}</h3>
+  <p>${this.t('paper.modal.lead')}</p>
   <form id="form">
-    <div class="fld"><input type="text" required id="n1"><label for="n1">Nome</label></div>
-    <div class="fld"><input type="email" required id="n2"><label for="n2">E-mail corporativo</label></div>
-    <div class="fld"><input type="text" id="n3"><label for="n3">Empresa</label></div>
-    <div class="fld"><textarea id="n4"></textarea><label for="n4">Qual carga você quer mover?</label></div>
-    <button class="sub" type="submit">Enviar solicitação</button>
+    <div class="fld"><input type="text" required id="n1"><label for="n1">${this.t('paper.modal.name')}</label></div>
+    <div class="fld"><input type="email" required id="n2"><label for="n2">${this.t('paper.modal.email')}</label></div>
+    <div class="fld"><input type="text" id="n3"><label for="n3">${this.t('paper.modal.company')}</label></div>
+    <div class="fld"><textarea id="n4"></textarea><label for="n4">${this.t('paper.modal.load')}</label></div>
+    <button class="sub" type="submit">${this.t('paper.modal.submit')}</button>
   </form>`;
   }
 
   private specHTML(i: number): string {
-    const s = this.specs[i];
+    const s = this.specs()[i];
     return `<div class="kicker">${s.k}</div><h3>${s.v}</h3>
-   <p>Números medidos na malha de produção nos últimos 90 dias.</p>
+   <p>${this.t('paper.specs.note')}</p>
    <div class="spec-detail">${s.d.map((d) => `<div><span>${d[0]}</span><span>${d[1]}</span></div>`).join('')}</div>`;
   }
 
@@ -689,14 +701,19 @@ export class Paper implements AfterViewInit, OnDestroy {
       this.rt.td.on(f, 'submit', (e) => {
         e.preventDefault();
         const b = $('.sub', f);
-        b.textContent = 'Enviando…';
+        b.textContent = this.t('paper.modal.sending');
         this.rt.td.timeout(() => {
           this.mBody.innerHTML = `<div style="text-align:center;padding:14px 0">
         <div style="width:66px;height:66px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;margin:0 auto 20px">
         <svg id="ck" viewBox="0 0 24 24" style="width:26px;height:26px;stroke:var(--ink);fill:none;stroke-width:1.4;stroke-dasharray:40;stroke-dashoffset:40"><path d="M5 13l4 4L19 7"/></svg></div>
-        <h3 style="margin-bottom:10px">Solicitação enviada.</h3>
-        <p style="color:var(--ink-2);font-size:14px;line-height:1.6">Você entrou na fila de acesso antecipado. Acompanhe seu e-mail.</p></div>`;
-          anime({ targets: '#ck', strokeDashoffset: [40, 0], duration: 900, easing: 'easeOutExpo' });
+        <h3 style="margin-bottom:10px">${this.t('paper.modal.doneTitle')}</h3>
+        <p style="color:var(--ink-2);font-size:14px;line-height:1.6">${this.t('paper.modal.doneLead')}</p></div>`;
+          anime({
+            targets: '#ck',
+            strokeDashoffset: [40, 0],
+            duration: 900,
+            easing: 'easeOutExpo',
+          });
           anime({
             targets: this.mBody.querySelectorAll('h3,p'),
             opacity: [0, 1],
@@ -733,7 +750,11 @@ export class Paper implements AfterViewInit, OnDestroy {
         if (i.dataset.top) window.scrollTo({ top: 0, behavior: 'smooth' });
         if (i.dataset.go) {
           const el = $(i.dataset.go);
-          if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 40, behavior: 'smooth' });
+          if (el)
+            window.scrollTo({
+              top: el.getBoundingClientRect().top + scrollY - 40,
+              behavior: 'smooth',
+            });
         }
         if (i.dataset.modal !== undefined && i.hasAttribute('data-modal')) return;
         btn.click();

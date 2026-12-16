@@ -73,17 +73,19 @@
       <span class="tec" style="font-size: 13px; letter-spacing: 0.18em">HorsePass</span>
     </a>
 
-    <nav class="hidden items-center gap-1 md:flex" aria-label="Seções">
-      <a class="btn btn-sm btn-secundario" style="border-color: transparent" href="#fluxo">Fluxo</a>
-      <a class="btn btn-sm btn-secundario" style="border-color: transparent" href="#recursos"
-        >Recursos</a
-      >
-      <a class="btn btn-sm btn-secundario" style="border-color: transparent" href="#meta"
-        >Meta ao vivo</a
-      >
-      <a class="btn btn-sm btn-secundario" style="border-color: transparent" href="#perfis"
-        >Perfis</a
-      >
+    <nav class="hidden items-center gap-1 md:flex" [attr.aria-label]="t('horsepass.a11y.sections')">
+      <a class="btn btn-sm btn-secundario" style="border-color: transparent" href="#fluxo">{{
+        t('horsepass.nav.flow')
+      }}</a>
+      <a class="btn btn-sm btn-secundario" style="border-color: transparent" href="#recursos">{{
+        t('horsepass.nav.features')
+      }}</a>
+      <a class="btn btn-sm btn-secundario" style="border-color: transparent" href="#meta">{{
+        t('horsepass.nav.goal')
+      }}</a>
+      <a class="btn btn-sm btn-secundario" style="border-color: transparent" href="#perfis">{{
+        t('horsepass.nav.profiles')
+      }}</a>
     </nav>
 
     <div class="flex items-center gap-2">
@@ -91,7 +93,7 @@
         id="tema"
         class="lente lente-hover"
         type="button"
-        aria-label="Alternar tema"
+        [attr.aria-label]="t('horsepass.a11y.theme')"
         style="width: 44px; height: 44px; border-radius: 9999px; display: grid; place-items: center"
         (click)="trocaTema()"
       >
@@ -115,7 +117,9 @@
           }
         </svg>
       </button>
-      <a class="btn btn-sm btn-primario hidden xs:inline-flex" href="#cta">Começar agora</a>
+      <a class="btn btn-sm btn-primario hidden xs:inline-flex" href="#cta">{{
+        t('horsepass.nav.cta')
+      }}</a>
     </div>
   </div>
 </header>
@@ -136,26 +140,28 @@
       <div class="flex flex-col items-start gap-7">
         <span class="pilula vidro" id="hero-pilula" style="opacity: 0">
           <i class="ponto"></i>
-          Credenciamento ao vivo
+          {{ t('horsepass.hero.badge') }}
         </span>
 
         <h1 class="display text-hero" style="max-width: 14ch">
-          <span class="linha-mascara"><span data-linha>O evento</span></span>
-          <span class="linha-mascara"><span data-linha>entra em</span></span>
           <span class="linha-mascara"
-            ><span data-linha><strong>um toque.</strong></span></span
+            ><span data-linha>{{ t('horsepass.hero.line1') }}</span></span
           >
+          <span class="linha-mascara"
+            ><span data-linha>{{ t('horsepass.hero.line2') }}</span></span
+          >
+          <span class="linha-mascara"
+            ><span data-linha [innerHTML]="t('horsepass.hero.line3')"></span
+          ></span>
         </h1>
 
         <p class="lead text-body-lg text-fg-muted" id="hero-lead" style="opacity: 0">
-          HorsePass é o PWA que credencia, valida e vende no mesmo lugar. Leitura de QR, busca por
-          CPF, caixa, ranking e a meta da equipe atualizando em tempo real, na palma da mão de quem
-          está na porta.
+          {{ t('horsepass.hero.lead') }}
         </p>
 
         <div class="flex flex-wrap items-center gap-3" id="hero-acoes" style="opacity: 0">
           <a class="btn btn-xl btn-primario" href="#cta" data-magnetico>
-            Começar agora
+            {{ t('horsepass.hero.primary') }}
             <svg
               width="18"
               height="18"
@@ -170,7 +176,7 @@
           <a class="btn btn-xl btn-vidro lente refracao" href="#fluxo" data-magnetico>
             <span class="lente-brilho"></span>
             <span class="lente-anel"></span>
-            Ver o fluxo
+            {{ t('horsepass.hero.secondary') }}
           </a>
         </div>
 
@@ -200,10 +206,10 @@
         background: transparent;
         border: 0;
       "
-      aria-label="Rolar para o fluxo"
+      [attr.aria-label]="t('horsepass.a11y.scrollToFlow')"
       (click)="desce()"
     >
-      <span class="eyebrow">Role</span>
+      <span class="eyebrow">{{ t('horsepass.hero.scroll') }}</span>
       <span
         style="
           display: block;
@@ -220,21 +226,21 @@
     style="border-block: 1px solid var(--line); padding-block: 1rem"
   >
     <div class="marquee" id="marquee" aria-hidden="true">
-      @for (t of marqueeDuplo; track $index) {
-        <span>{{ t }}</span><span style="color: var(--t30)">◆</span>
+      @for (termo of marqueeDuplo(); track $index) {
+        <span>{{ termo }}</span><span style="color: var(--t30)">◆</span>
       }
     </div>
   </div>
 
   <section id="numeros" class="secao gutter">
     <div class="trecho">
-      <p class="eyebrow reveal">Números do sistema</p>
+      <p class="eyebrow reveal">{{ t('horsepass.numbers.label') }}</p>
       <div
         class="mt-10 grid gap-px sm:grid-cols-2"
         style="background: var(--line)"
         id="grade-numeros"
       >
-        @for (n of numeros; track n.rotulo) {
+        @for (n of numeros(); track n.rotulo) {
           <div class="reveal" style="background: var(--canvas); padding: 1.75rem 1.25rem">
             <p
               class="display text-display"
@@ -270,12 +276,14 @@
     >
       <div class="gutter">
         <div class="trecho">
-          <p class="eyebrow">Como funciona</p>
-          <h2 class="display text-h1 mt-4" style="max-width: 18ch">
-            Da planilha ao <strong>portão aberto</strong>
-          </h2>
+          <p class="eyebrow">{{ t('horsepass.flow.label') }}</p>
+          <h2
+            class="display text-h1 mt-4"
+            style="max-width: 18ch"
+            [innerHTML]="t('horsepass.flow.title')"
+          ></h2>
           <p class="eyebrow mt-6 flex items-center gap-2 lg:hidden">
-            Arraste para o lado
+            {{ t('horsepass.flow.drag') }}
             <svg
               width="16"
               height="16"
@@ -302,11 +310,10 @@
           "
         >
           <article class="etapa vidro-flutua lente-hover" data-etapa>
-            <p class="eyebrow">Etapa 01</p>
-            <h3 class="display text-h3 mt-4">Importação</h3>
+            <p class="eyebrow">{{ t('horsepass.flow.step', { number: '01' }) }}</p>
+            <h3 class="display text-h3 mt-4">{{ t('horsepass.flow.import.title') }}</h3>
             <p class="text-body mt-3 text-fg-muted corpo">
-              Sobe a planilha de autorizados e o sistema confere CPF e CNPJ linha a linha, mostrando
-              o que entrou, o que repetiu e o que precisa de correção antes de valer.
+              {{ t('horsepass.flow.import.text') }}
             </p>
             <div class="regua mt-6"></div>
             <div class="mt-5 flex items-center gap-3">
@@ -323,17 +330,16 @@
                 </svg>
               </span>
               <p class="text-caption text-fg-muted" style="letter-spacing: 0">
-                Relatório de importação por linha
+                {{ t('horsepass.flow.import.note') }}
               </p>
             </div>
           </article>
 
           <article class="etapa vidro-flutua lente-hover" data-etapa>
-            <p class="eyebrow">Etapa 02</p>
-            <h3 class="display text-h3 mt-4">Primeiro acesso</h3>
+            <p class="eyebrow">{{ t('horsepass.flow.step', { number: '02' }) }}</p>
+            <h3 class="display text-h3 mt-4">{{ t('horsepass.flow.access.title') }}</h3>
             <p class="text-body mt-3 text-fg-muted corpo">
-              O cliente entra com o documento, cria a própria credencial e recebe o ingresso
-              digital. Sem senha enviada por terceiros, sem lista impressa na recepção.
+              {{ t('horsepass.flow.access.text') }}
             </p>
             <div class="regua mt-6"></div>
             <div class="mt-5 flex items-center gap-3">
@@ -351,17 +357,16 @@
                 </svg>
               </span>
               <p class="text-caption text-fg-muted" style="letter-spacing: 0">
-                Documento sempre mascarado
+                {{ t('horsepass.flow.access.note') }}
               </p>
             </div>
           </article>
 
           <article class="etapa vidro-flutua lente-hover" data-etapa>
-            <p class="eyebrow">Etapa 03</p>
-            <h3 class="display text-h3 mt-4">Validação</h3>
+            <p class="eyebrow">{{ t('horsepass.flow.step', { number: '03' }) }}</p>
+            <h3 class="display text-h3 mt-4">{{ t('horsepass.flow.validation.title') }}</h3>
             <p class="text-body mt-3 text-fg-muted corpo">
-              Na porta, a câmera lê o QR e o servidor responde em sólido: válido, já utilizado,
-              inválido ou não verificado. Quem credencia enxerga de longe, mesmo no escuro.
+              {{ t('horsepass.flow.validation.text') }}
             </p>
             <div class="regua mt-6"></div>
             <div class="mt-5 flex flex-wrap items-center gap-2">
@@ -372,7 +377,8 @@
                   border-color: color-mix(in srgb, var(--success) 45%, transparent);
                 "
               >
-                <i class="ponto" style="background: var(--success)"></i>Válido
+                <i class="ponto" style="background: var(--success)"></i
+                >{{ t('horsepass.status.valid') }}
               </span>
               <span
                 class="pilula"
@@ -384,17 +390,16 @@
                 <i
                   style="width: 6px; height: 6px; border-radius: 9999px; background: var(--warning)"
                 ></i
-                >Já utilizado
+                >{{ t('horsepass.status.used') }}
               </span>
             </div>
           </article>
 
           <article class="etapa vidro-flutua lente-hover" data-etapa>
-            <p class="eyebrow">Etapa 04</p>
-            <h3 class="display text-h3 mt-4">Painel ao vivo</h3>
+            <p class="eyebrow">{{ t('horsepass.flow.step', { number: '04' }) }}</p>
+            <h3 class="display text-h3 mt-4">{{ t('horsepass.flow.panel.title') }}</h3>
             <p class="text-body mt-3 text-fg-muted corpo">
-              Check-ins, vendas, caixa e a meta da equipe sobem no mesmo painel. O líder acompanha o
-              ritmo por hora e o ranking sem pedir relatório para ninguém.
+              {{ t('horsepass.flow.panel.text') }}
             </p>
             <div class="regua mt-6"></div>
             <div class="mt-5 flex items-center gap-3">
@@ -411,7 +416,7 @@
                 </svg>
               </span>
               <p class="text-caption text-fg-muted" style="letter-spacing: 0">
-                Tudo registrado em auditoria
+                {{ t('horsepass.flow.panel.note') }}
               </p>
             </div>
           </article>
@@ -424,19 +429,18 @@
     <div class="trecho">
       <div class="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p class="eyebrow reveal">Recursos</p>
-          <h2 class="display text-h1 mt-4 reveal" style="max-width: 16ch">
-            Feito para <strong>o dia do evento</strong>
-          </h2>
+          <p class="eyebrow reveal">{{ t('horsepass.features.label') }}</p>
+          <h2
+            class="display text-h1 mt-4 reveal"
+            style="max-width: 16ch"
+            [innerHTML]="t('horsepass.features.title')"
+          ></h2>
         </div>
-        <p class="corpo text-body text-fg-muted reveal">
-          Cada tela resolve uma função da operação, com os quatro estados sempre presentes:
-          carregando, vazio, erro e conteúdo.
-        </p>
+        <p class="corpo text-body text-fg-muted reveal">{{ t('horsepass.features.lead') }}</p>
       </div>
 
       <div class="mt-14 grid gap-4 md:grid-cols-2 lg:grid-cols-3" id="grade-recursos">
-        @for (r of recursos; track r.titulo) {
+        @for (r of recursos(); track r.titulo) {
           <article class="cartao vidro lente-hover reveal" data-tilt>
             <span class="cartao-luz"></span>
             <span class="selo">
@@ -486,26 +490,28 @@
     <div class="trecho">
       <div class="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <p class="eyebrow reveal">Meta ao vivo</p>
-          <h2 class="display text-h1 mt-4 reveal" style="max-width: 16ch">
-            A equipe vê <strong>o ritmo</strong>
-          </h2>
+          <p class="eyebrow reveal">{{ t('horsepass.goal.label') }}</p>
+          <h2
+            class="display text-h1 mt-4 reveal"
+            style="max-width: 16ch"
+            [innerHTML]="t('horsepass.goal.title')"
+          ></h2>
         </div>
         <span class="pilula vidro reveal">
           <i class="ponto"></i>
-          Atualiza sozinho
+          {{ t('horsepass.goal.auto') }}
         </span>
       </div>
 
       <div class="mt-12 grid gap-4 lg:grid-cols-meta">
         <div class="cartao vidro-flutua reveal" style="padding: calc(var(--card-pad) + 0.25rem)">
-          <p class="eyebrow">Pago até agora</p>
+          <p class="eyebrow">{{ t('horsepass.goal.paid') }}</p>
           <div class="mt-3 flex flex-wrap items-baseline gap-x-5 gap-y-2">
             <p class="display text-display" style="font-variant-numeric: tabular-nums">
               R$ <span data-contador data-alvo="184" data-escala="1000">0</span>
             </p>
             <p class="tec text-fg-subtle" style="font-size: 0.6875rem; letter-spacing: 0.14em">
-              de R$ 250.000
+              {{ t('horsepass.goal.of', { total: metaTotal() }) }}
             </p>
           </div>
 
@@ -514,7 +520,7 @@
             class="mt-9 flex items-end"
             style="height: 34px"
             role="img"
-            aria-label="Barra de energia da meta, 73 por cento alcançado"
+            [attr.aria-label]="t('horsepass.a11y.energy', { percent: progressoMeta() })"
           >
             @for (s of segmentos; track $index) {
               <span
@@ -528,7 +534,7 @@
           </div>
 
           <ul class="mt-7 grid gap-3" id="marcos">
-            @for (m of marcos; track m.rotulo) {
+            @for (m of marcos(); track m.rotulo) {
               <li class="flex items-center justify-between gap-4" style="padding-block: 0.375rem">
                 <span class="flex items-center gap-3">
                   <i
@@ -549,7 +555,7 @@
 
           <div class="regua mt-7"></div>
 
-          <p class="eyebrow mt-7">Resultado na porta</p>
+          <p class="eyebrow mt-7">{{ t('horsepass.goal.doorResult') }}</p>
           <div class="mt-4 flex flex-wrap gap-2">
             <span
               class="pilula"
@@ -558,7 +564,8 @@
                 border-color: color-mix(in srgb, var(--success) 45%, transparent);
               "
             >
-              <i class="ponto" style="background: var(--success)"></i>Válido
+              <i class="ponto" style="background: var(--success)"></i
+              >{{ t('horsepass.status.valid') }}
             </span>
             <span
               class="pilula"
@@ -570,7 +577,7 @@
               <i
                 style="width: 6px; height: 6px; border-radius: 9999px; background: var(--warning)"
               ></i
-              >Já utilizado
+              >{{ t('horsepass.status.used') }}
             </span>
             <span
               class="pilula"
@@ -582,25 +589,25 @@
               <i
                 style="width: 6px; height: 6px; border-radius: 9999px; background: var(--danger)"
               ></i
-              >Inválido
+              >{{ t('horsepass.status.invalid') }}
             </span>
             <span class="pilula" style="border-color: var(--line)">
               <i style="width: 6px; height: 6px; border-radius: 9999px; background: var(--t30)"></i
-              >Não verificado
+              >{{ t('horsepass.status.unverified') }}
             </span>
           </div>
         </div>
 
         <div class="cartao vidro-flutua reveal" style="padding: calc(var(--card-pad) + 0.25rem)">
           <div class="flex items-center justify-between gap-4">
-            <p class="eyebrow">Check-ins por hora</p>
+            <p class="eyebrow">{{ t('horsepass.hourly.label') }}</p>
             <span class="pilula" style="border-color: var(--line)">
               <i class="ponto ponto-vivo" style="background: var(--fg)"></i>
-              Agora
+              {{ t('horsepass.hourly.now') }}
             </span>
           </div>
           <div id="horas" class="mt-8 flex items-end gap-1.5" style="height: 132px">
-            @for (h of horas; track $index) {
+            @for (h of horas(); track $index) {
               <span
                 class="barra-hora"
                 style="height: 0%"
@@ -613,22 +620,22 @@
           <div class="regua mt-6"></div>
           <div class="mt-5 grid gap-3">
             <div class="flex items-baseline justify-between gap-4">
-              <p class="text-body text-fg-muted">Credenciados</p>
+              <p class="text-body text-fg-muted">{{ t('horsepass.hourly.checked') }}</p>
               <p class="display text-h3" style="font-variant-numeric: tabular-nums">
                 <span data-contador data-alvo="1248">0</span>
               </p>
             </div>
             <div class="flex items-baseline justify-between gap-4">
-              <p class="text-body text-fg-muted">Aguardando na porta</p>
+              <p class="text-body text-fg-muted">{{ t('horsepass.hourly.waiting') }}</p>
               <p class="display text-h3 text-fg-muted" style="font-variant-numeric: tabular-nums">
                 <span data-contador data-alvo="36">0</span>
               </p>
             </div>
           </div>
 
-          <p class="eyebrow mt-8">Ranking da equipe</p>
+          <p class="eyebrow mt-8">{{ t('horsepass.hourly.ranking') }}</p>
           <ul class="mt-4 grid" id="ranking">
-            @for (l of ranking; track l.nome) {
+            @for (l of ranking(); track l.nome) {
               <li
                 class="flex items-center gap-4"
                 style="padding: 0.625rem 0.75rem; border-radius: var(--radius-md)"
@@ -660,28 +667,29 @@
       </div>
 
       <p class="text-caption mt-6 text-fg-subtle" style="letter-spacing: 0">
-        Valores desta página são uma demonstração visual do painel. No app, cada número vem da API
-        do evento.
+        {{ t('horsepass.hourly.disclaimer') }}
       </p>
     </div>
   </section>
 
   <section id="perfis" class="secao gutter">
     <div class="trecho">
-      <p class="eyebrow reveal">Perfis</p>
-      <h2 class="display text-h1 mt-4 reveal" style="max-width: 18ch">
-        Cada um vê <strong>só o que precisa</strong>
-      </h2>
+      <p class="eyebrow reveal">{{ t('horsepass.profiles.label') }}</p>
+      <h2
+        class="display text-h1 mt-4 reveal"
+        style="max-width: 18ch"
+        [innerHTML]="t('horsepass.profiles.title')"
+      ></h2>
 
       <div class="mt-10 reveal">
         <div
           class="trilho-perfis vidro"
           role="tablist"
-          aria-label="Perfis de acesso"
+          [attr.aria-label]="t('horsepass.a11y.profiles')"
           id="trilho-perfis"
         >
           <span class="indicador-perfil" id="indicador-perfil"></span>
-          @for (p of perfis; track p.titulo) {
+          @for (p of perfis(); track p.titulo) {
             <button
               role="tab"
               [attr.aria-selected]="perfil() === $index"
@@ -698,12 +706,12 @@
         style="padding: calc(var(--card-pad) + 0.5rem); min-height: 15rem"
         id="painel-perfil"
       >
-        <p class="eyebrow">Perfil</p>
-        <h3 class="display text-h2 mt-3">{{ perfis[perfil()].titulo }}</h3>
-        <p class="lead text-body-lg mt-4 text-fg-muted">{{ perfis[perfil()].texto }}</p>
+        <p class="eyebrow">{{ t('horsepass.profiles.single') }}</p>
+        <h3 class="display text-h2 mt-3">{{ perfis()[perfil()].titulo }}</h3>
+        <p class="lead text-body-lg mt-4 text-fg-muted">{{ perfis()[perfil()].texto }}</p>
         <div class="regua mt-7"></div>
         <ul class="mt-6 flex flex-wrap gap-2">
-          @for (i of perfis[perfil()].itens; track i) {
+          @for (i of perfis()[perfil()].itens; track i) {
             <li class="pilula lente lente-hover" style="letter-spacing: 0.14em">{{ i }}</li>
           }
         </ul>
@@ -718,16 +726,15 @@
   >
     <div class="trecho grid items-center gap-12 lg:grid-cols-2">
       <div>
-        <p class="eyebrow reveal">Ingresso digital</p>
-        <h2 class="display text-h1 mt-4 reveal" style="max-width: 15ch">
-          Um QR, <strong>uma entrada</strong>
-        </h2>
-        <p class="lead text-body-lg mt-6 text-fg-muted reveal">
-          O ingresso vive no app do cliente, com selo do lote e nome em destaque. A leitura marca o
-          uso no mesmo instante, então o print de um amigo não abre a porta duas vezes.
-        </p>
+        <p class="eyebrow reveal">{{ t('horsepass.ticket.label') }}</p>
+        <h2
+          class="display text-h1 mt-4 reveal"
+          style="max-width: 15ch"
+          [innerHTML]="t('horsepass.ticket.title')"
+        ></h2>
+        <p class="lead text-body-lg mt-6 text-fg-muted reveal">{{ t('horsepass.ticket.lead') }}</p>
         <ul class="mt-8 grid gap-4 reveal">
-          @for (g of garantias; track g) {
+          @for (g of garantias(); track g) {
             <li class="flex items-start gap-3">
               <span class="selo" style="width: 2rem; height: 2rem">
                 <svg
@@ -753,7 +760,7 @@
           id="cartao-ingresso"
           tabindex="0"
           role="button"
-          aria-label="Virar o ingresso"
+          [attr.aria-label]="t('horsepass.a11y.flipTicket')"
           [attr.data-virado]="virado() ? 1 : 0"
           (click)="vira()"
           (keydown)="viraTecla($event)"
@@ -769,21 +776,21 @@
               >
             </div>
 
-            <p class="eyebrow mt-9">Credenciado</p>
-            <p class="display text-h2 mt-2">Ana Ribeiro</p>
+            <p class="eyebrow mt-9">{{ t('horsepass.ticket.holder') }}</p>
+            <p class="display text-h2 mt-2">{{ t('horsepass.ticket.name') }}</p>
             <p class="text-caption mt-2 text-fg-muted" style="letter-spacing: 0">
-              CPF 123.***.***-09
+              {{ t('horsepass.ticket.document') }}
             </p>
 
             <div class="regua mt-7"></div>
 
             <div class="mt-6 flex items-end justify-between gap-4">
               <div>
-                <p class="eyebrow">Lote</p>
-                <p class="text-title mt-1.5">Experience</p>
+                <p class="eyebrow">{{ t('horsepass.ticket.batch') }}</p>
+                <p class="text-title mt-1.5">{{ t('horsepass.ticket.batchValue') }}</p>
               </div>
               <div>
-                <p class="eyebrow">Portão</p>
+                <p class="eyebrow">{{ t('horsepass.ticket.gate') }}</p>
                 <p class="text-title mt-1.5">02</p>
               </div>
               <span
@@ -793,11 +800,14 @@
                   border-color: color-mix(in srgb, var(--success) 45%, transparent);
                 "
               >
-                <i class="ponto" style="background: var(--success)"></i>Pago
+                <i class="ponto" style="background: var(--success)"></i
+                >{{ t('horsepass.ticket.paid') }}
               </span>
             </div>
 
-            <p class="eyebrow mt-8" style="color: var(--t30)">Toque para ver o QR</p>
+            <p class="eyebrow mt-8" style="color: var(--t30)">
+              {{ t('horsepass.ticket.flipHint') }}
+            </p>
           </div>
 
           <div class="ingresso-face ingresso-verso">
@@ -806,7 +816,7 @@
                 <i [attr.data-on]="c"></i>
               }
             </div>
-            <p class="eyebrow">Leitura única</p>
+            <p class="eyebrow">{{ t('horsepass.ticket.singleUse') }}</p>
           </div>
         </div>
       </div>
@@ -824,13 +834,14 @@
         "
       >
         <span class="cartao-luz"></span>
-        <p class="eyebrow">Pronto para a porta</p>
-        <h2 class="display text-h1 mt-5" style="max-width: 20ch; margin-inline: auto">
-          Abra o próximo evento com <strong>HorsePass</strong>
-        </h2>
+        <p class="eyebrow">{{ t('horsepass.cta.label') }}</p>
+        <h2
+          class="display text-h1 mt-5"
+          style="max-width: 20ch; margin-inline: auto"
+          [innerHTML]="t('horsepass.cta.title')"
+        ></h2>
         <p class="lead text-body-lg mt-6 text-fg-muted" style="margin-inline: auto">
-          Instale como aplicativo, importe a lista e credencie no mesmo dia. Sem fila parada, sem
-          planilha aberta na recepção.
+          {{ t('horsepass.cta.lead') }}
         </p>
         <div class="mt-10 hp-saida">
           <a
@@ -840,7 +851,7 @@
             rel="noopener"
             data-magnetico
           >
-            Abrir o HorsePass
+            {{ t('horsepass.cta.open') }}
             <svg
               width="18"
               height="18"
@@ -866,7 +877,7 @@
       <span class="tec" style="font-size: 12px; letter-spacing: 0.18em">HorsePass</span>
     </span>
     <p class="text-caption text-fg-subtle" style="letter-spacing: 0">
-      Credenciamento, vendas e metas da equipe, ao vivo.
+      {{ t('horsepass.footer.note') }}
     </p>
     <a class="btn btn-sm btn-secundario" [href]="url" target="_blank" rel="noopener"
       >horsepass.sylux.com.br</a

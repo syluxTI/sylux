@@ -31,18 +31,18 @@
   </div>
 }
 
-<a href="#inicio" class="so-leitor">Pular para o conteúdo</a>
+<a href="#inicio" class="so-leitor">{{ t('aquiles.a11y.skip') }}</a>
 
 <div id="progresso" aria-hidden="true"><i></i></div>
 
-<nav class="nav" aria-label="Principal">
-  <a class="nav__marca" href="#inicio" data-cursor="início">
+<nav class="nav" [attr.aria-label]="t('aquiles.a11y.nav')">
+  <a class="nav__marca" href="#inicio" [attr.data-cursor]="t('aquiles.cursor.home')">
     <span class="nav__simbolo" aria-hidden="true"></span>
     <span class="nav__nome">Aquiles</span>
   </a>
   <div class="nav__links">
     <span class="nav__pilula" aria-hidden="true"></span>
-    @for (l of links; track l.href) {
+    @for (l of links(); track l.href) {
       <a class="nav__link" [href]="l.href">{{ l.texto }}</a>
     }
   </div>
@@ -50,8 +50,8 @@
     class="circular"
     id="tema"
     type="button"
-    aria-label="Alternar tema"
-    data-cursor="tema"
+    [attr.aria-label]="t('aquiles.a11y.theme')"
+    [attr.data-cursor]="t('aquiles.cursor.theme')"
     (click)="trocaTema()"
   >
     <svg
@@ -67,55 +67,58 @@
   <button
     class="pilula pilula--primaria nav__acao"
     type="button"
-    data-cursor="falar"
+    [attr.data-cursor]="t('aquiles.cursor.talk')"
     (click)="abre($event)"
   >
-    Entrar
+    {{ t('aquiles.nav.login') }}
   </button>
 </nav>
 
 <main>
   <section id="inicio" class="hero faixa">
-    <p class="eyebrow" data-revela>CRM · Marketing, comercial e customer success</p>
+    <p class="eyebrow" data-revela>{{ t('aquiles.hero.eyebrow') }}</p>
 
     <h1 class="display mt-7" data-titulo data-par="-0.1">
-      <span class="linha"><i>Todo o seu</i></span>
-      <span class="linha"><i>comercial em</i></span>
       <span class="linha"
-        ><i><span class="forte">uma</span> tela só.</i></span
+        ><i>{{ t('aquiles.hero.line1') }}</i></span
       >
+      <span class="linha"
+        ><i>{{ t('aquiles.hero.line2') }}</i></span
+      >
+      <span class="linha"><i [innerHTML]="t('aquiles.hero.line3')"></i></span>
     </h1>
 
-    <p class="lead mt-9" data-revela>
-      Contatos, funis, atividades, atendimento e BI no mesmo lugar. Simples para quem nunca usou um
-      CRM, fundo para quem vive dentro de um.
-    </p>
+    <p class="lead mt-9" data-revela>{{ t('aquiles.hero.lead') }}</p>
 
     <div class="mt-11 flex flex-wrap items-center gap-3" data-revela>
       <button
         class="pilula pilula--primaria"
         type="button"
-        data-cursor="começar"
+        [attr.data-cursor]="t('aquiles.cursor.start')"
         data-ima
         (click)="abre($event)"
       >
-        Começar agora
+        {{ t('aquiles.hero.primary') }}
       </button>
-      <a class="pilula pilula--fantasma" href="#produto" data-cursor="ver" data-ima
-        >Ver o produto</a
+      <a
+        class="pilula pilula--fantasma"
+        href="#produto"
+        [attr.data-cursor]="t('aquiles.cursor.see')"
+        data-ima
+        >{{ t('aquiles.hero.secondary') }}</a
       >
     </div>
 
     <div class="mt-12 flex flex-wrap gap-2" id="tags" data-revela>
-      @for (t of tags; track t) {
-        <span class="tag">{{ t }}</span>
+      @for (tag of tags(); track tag) {
+        <span class="tag">{{ tag }}</span>
       }
     </div>
 
     <div class="mt-16 flex items-center gap-3 micro" data-revela>
       <span class="pulso" aria-hidden="true"></span>
       <span class="dado" style="text-transform: none; letter-spacing: 0.02em; font-size: 11px">
-        p50 140ms · 38 integrações · sa-east-1
+        {{ t('aquiles.hero.status') }}
       </span>
     </div>
   </section>
@@ -125,19 +128,16 @@
 
     <div class="mt-12 flex flex-wrap items-end justify-between gap-8">
       <h2 class="h1 max-w-16" data-titulo>
-        <span class="linha"><i>Seis blocos,</i></span>
         <span class="linha"
-          ><i>um <span class="forte">sistema</span>.</i></span
+          ><i>{{ t('aquiles.product.line1') }}</i></span
         >
+        <span class="linha"><i [innerHTML]="t('aquiles.product.line2')"></i></span>
       </h2>
-      <p class="corpo" data-revela>
-        A forma não muda de tela para tela. O que muda é o dado que você olha — e o que o CRM sugere
-        fazer com ele.
-      </p>
+      <p class="corpo" data-revela>{{ t('aquiles.product.lead') }}</p>
     </div>
 
     <div class="mt-14 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" id="cartoes">
-      @for (b of blocos; track b.titulo) {
+      @for (b of blocos(); track b.titulo) {
         <article class="vidro cartao" data-cartao [attr.data-cursor]="b.cursor">
           <span class="cartao__icone">
             <svg
@@ -177,57 +177,57 @@
     <div class="regua" data-regua></div>
 
     <div class="mt-12 max-w-34" data-par="-0.14">
-      <p class="eyebrow" data-revela>A malha · escala em produção</p>
+      <p class="eyebrow" data-revela>{{ t('aquiles.mesh.eyebrow') }}</p>
       <h2 class="h1 mt-5" data-titulo>
-        <span class="linha"><i>O dado chega</i></span>
         <span class="linha"
-          ><i><span class="forte">antes</span> da dúvida.</i></span
+          ><i>{{ t('aquiles.mesh.line1') }}</i></span
         >
+        <span class="linha"><i [innerHTML]="t('aquiles.mesh.line2')"></i></span>
       </h2>
     </div>
 
     <div class="vidro palco mt-14" id="palco">
       <div class="flex flex-wrap items-center justify-between gap-4">
-        <span class="micro">Visão geral · tempo real</span>
+        <span class="micro">{{ t('aquiles.mesh.overview') }}</span>
         <span class="flex items-center gap-2 micro">
-          <span class="pulso" aria-hidden="true"></span> operando
+          <span class="pulso" aria-hidden="true"></span> {{ t('aquiles.mesh.running') }}
         </span>
       </div>
 
       <div class="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-x-6 gap-y-10">
         <div>
           <div class="kpi__valor" data-conta="1240" data-formato="milhar">0</div>
-          <p class="micro mt-3">negócios abertos</p>
+          <p class="micro mt-3">{{ t('aquiles.mesh.deals') }}</p>
         </div>
         <div>
           <div class="kpi__valor">
             <span class="texto-55 align-top mr-1">R$</span
             ><span data-conta="84" data-formato="decimal">0</span
-            ><span class="texto-50 ml-1">mi</span>
+            ><span class="texto-50 ml-1">{{ t('aquiles.mesh.pipelineUnit') }}</span>
           </div>
-          <p class="micro mt-3">em funil</p>
+          <p class="micro mt-3">{{ t('aquiles.mesh.pipeline') }}</p>
         </div>
         <div>
           <div class="kpi__valor">
             <span data-conta="4.2" data-formato="decimal1">0</span
-            ><span class="texto-50 ml-1">h</span>
+            ><span class="texto-50 ml-1">{{ t('aquiles.mesh.hoursUnit') }}</span>
           </div>
-          <p class="micro mt-3">economizadas / semana</p>
+          <p class="micro mt-3">{{ t('aquiles.mesh.hours') }}</p>
         </div>
         <div>
           <div class="kpi__valor">
             <span data-conta="99.98" data-formato="decimal2">0</span
             ><span class="texto-50 ml-1">%</span>
           </div>
-          <p class="micro mt-3">disponibilidade</p>
+          <p class="micro mt-3">{{ t('aquiles.mesh.uptime') }}</p>
         </div>
       </div>
 
       <div class="malha mt-12" id="grade" aria-hidden="true"></div>
 
       <div class="mt-10 flex flex-wrap gap-2">
-        @for (t of selos; track t) {
-          <span class="tag">{{ t }}</span>
+        @for (selo of selos(); track selo) {
+          <span class="tag">{{ selo }}</span>
         }
       </div>
     </div>
@@ -236,7 +236,7 @@
   <section id="fluxo" class="faixa">
     <div class="regua" data-regua></div>
     <p class="h2 mt-14 acender max-w-22 mx-auto text-center" id="acender" data-par="-0.08">
-      @for (p of frase; track $index) {
+      @for (p of frase(); track $index) {
         <span>{{ p }}</span>{{ ' ' }}
       }
     </p>
@@ -247,18 +247,16 @@
 
     <div class="mt-12 flex flex-wrap items-end justify-between gap-8">
       <h2 class="h1 max-w-14" data-titulo>
-        <span class="linha"><i>Três portas,</i></span>
         <span class="linha"
-          ><i>a <span class="forte">mesma</span> casa.</i></span
+          ><i>{{ t('aquiles.plans.line1') }}</i></span
         >
+        <span class="linha"><i [innerHTML]="t('aquiles.plans.line2')"></i></span>
       </h2>
-      <p class="corpo" data-revela>
-        Todo plano inclui os seis blocos. O que muda é o volume da malha e o quanto você automatiza.
-      </p>
+      <p class="corpo" data-revela>{{ t('aquiles.plans.lead') }}</p>
     </div>
 
     <div class="mt-14 grid grid-cols-1 md:grid-cols-3 gap-4" id="planos-grade">
-      @for (p of planos; track p.nome) {
+      @for (p of planos(); track p.nome) {
         <article class="vidro cartao" data-cartao data-plano [attr.data-cursor]="p.cursor">
           <span class="micro">{{ p.nome }}</span>
           <p class="kpi__valor mt-2" [class.com-moeda]="p.moeda">{{ p.preco }}</p>
@@ -282,24 +280,22 @@
   <section id="cta" class="faixa text-center">
     <div class="regua" data-regua></div>
     <h2 class="display mt-16" data-titulo data-par="-0.12">
-      <span class="linha"><i>Fale com</i></span>
       <span class="linha"
-        ><i>o <span class="forte">time</span>.</i></span
+        ><i>{{ t('aquiles.cta.line1') }}</i></span
       >
+      <span class="linha"><i [innerHTML]="t('aquiles.cta.line2')"></i></span>
     </h2>
-    <p class="lead mt-8 mx-auto" data-revela>
-      Quinze minutos, o seu funil na tela e uma resposta honesta sobre se o Aquiles resolve.
-    </p>
+    <p class="lead mt-8 mx-auto" data-revela>{{ t('aquiles.cta.lead') }}</p>
     <div class="mt-10 aq-saida" data-revela>
       <a
         class="pilula pilula--primaria"
         [href]="url"
         target="_blank"
         rel="noopener"
-        data-cursor="abrir"
+        [attr.data-cursor]="t('aquiles.cursor.open')"
         data-ima
       >
-        Abrir o Aquiles
+        {{ t('aquiles.cta.open') }}
         <svg
           viewBox="0 0 24 24"
           fill="none"
@@ -318,11 +314,17 @@
 
 <footer>
   <div class="flex flex-wrap items-center justify-between gap-6">
-    <a class="nav__marca" [href]="url" target="_blank" rel="noopener" data-cursor="abrir">
+    <a
+      class="nav__marca"
+      [href]="url"
+      target="_blank"
+      rel="noopener"
+      [attr.data-cursor]="t('aquiles.cursor.open')"
+    >
       <span class="nav__simbolo" style="width: 11.8px; height: 24px" aria-hidden="true"></span>
       <span class="nav__nome" style="font-size: 18px">Aquiles</span>
     </a>
-    <p class="micro">© 2026 Aquiles · uma superfície SYLUX</p>
+    <p class="micro">{{ t('aquiles.footer.note', { year: year }) }}</p>
     <a class="aq-url" [href]="url" target="_blank" rel="noopener">aquiles.sylux.com.br</a>
   </div>
 </footer>
@@ -331,8 +333,8 @@
   class="fab"
   id="fab"
   type="button"
-  aria-label="Falar com o time"
-  data-cursor="falar"
+  [attr.aria-label]="t('aquiles.a11y.talk')"
+  [attr.data-cursor]="t('aquiles.cursor.talk')"
   [class.vis]="fabVisivel()"
   (click)="abre($event)"
 >
@@ -358,15 +360,15 @@
   <div class="vidro sheet">
     <div class="flex items-start justify-between gap-6">
       <div>
-        <p class="micro">Plano · Escala</p>
-        <h2 class="h2 mt-3" id="sheet-titulo">Fale com<br />o time.</h2>
+        <p class="micro">{{ t('aquiles.sheet.plan') }}</p>
+        <h2 class="h2 mt-3" id="sheet-titulo" [innerHTML]="t('aquiles.sheet.title')"></h2>
       </div>
       <button
         class="circular"
         type="button"
         id="fecha-sheet"
-        aria-label="Fechar"
-        data-cursor="fechar"
+        [attr.aria-label]="t('aquiles.a11y.close')"
+        [attr.data-cursor]="t('aquiles.cursor.close')"
         (click)="fecha()"
       >
         <svg
@@ -383,21 +385,26 @@
 
     <form class="mt-8 grid gap-3" id="form" novalidate (submit)="envia($event)">
       <div class="campo">
-        <input id="f-nome" type="text" placeholder=" " autocomplete="name" /><label for="f-nome"
-          >Nome</label
-        >
+        <input id="f-nome" type="text" placeholder=" " autocomplete="name" /><label for="f-nome">{{
+          t('aquiles.sheet.name')
+        }}</label>
       </div>
       <div class="campo">
-        <input id="f-mail" type="email" placeholder=" " autocomplete="email" /><label for="f-mail"
-          >E-mail corporativo</label
+        <input id="f-mail" type="email" placeholder=" " autocomplete="email" /><label
+          for="f-mail"
+          >{{ t('aquiles.sheet.email') }}</label
         >
       </div>
       <div class="campo">
         <textarea id="f-msg" rows="3" placeholder=" "></textarea
-        ><label for="f-msg">O que você quer resolver</label>
+        ><label for="f-msg">{{ t('aquiles.sheet.need') }}</label>
       </div>
-      <button class="pilula pilula--primaria mt-3 w-full" type="submit" data-cursor="enviar">
-        Solicitar demonstração
+      <button
+        class="pilula pilula--primaria mt-3 w-full"
+        type="submit"
+        [attr.data-cursor]="t('aquiles.cursor.send')"
+      >
+        {{ t('aquiles.sheet.submit') }}
       </button>
       <p class="micro text-center mt-2" id="recado" role="status">{{ recado() }}</p>
     </form>

@@ -3,47 +3,47 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
   {
     path: '',
-    title: 'SYLUX — Software house, T.I e Tráfego Pago com IA',
+    data: { seoKey: 'hub' },
     loadComponent: () => import('./pages/hub/hub').then((m) => m.Hub),
   },
   {
     path: 'orbit',
-    title: 'SYLUX · Orbit — Orquestração de Inteligência',
+    data: { seoKey: 'orbit' },
     loadComponent: () => import('./pages/orbit/orbit').then((m) => m.Orbit),
   },
   {
     path: 'paper',
-    title: 'SYLUX · Paper — O objeto da inteligência',
+    data: { seoKey: 'paper' },
     loadComponent: () => import('./pages/paper/paper').then((m) => m.Paper),
   },
   {
     path: 'flux',
-    title: 'SYLUX · Flux — A malha líquida',
+    data: { seoKey: 'flux' },
     loadComponent: () => import('./pages/flux/flux').then((m) => m.Flux),
   },
   {
     path: 'grid',
-    title: 'SYLUX · Grid — Console de orquestração',
+    data: { seoKey: 'grid' },
     loadComponent: () => import('./pages/grid/grid').then((m) => m.Grid),
   },
   {
     path: 'echo',
-    title: 'SYLUX · Echo — O eco da inteligência',
+    data: { seoKey: 'echo' },
     loadComponent: () => import('./pages/echo/echo').then((m) => m.Echo),
   },
   {
     path: 'horsepass',
-    title: 'SYLUX · HorsePass — Credenciamento, vendas e metas ao vivo',
+    data: { seoKey: 'horsepass' },
     loadComponent: () => import('./pages/horsepass/horsepass').then((m) => m.HorsePass),
   },
   {
     path: 'aquiles',
-    title: 'SYLUX · Aquiles — CRM de ponta a ponta',
+    data: { seoKey: 'aquiles' },
     loadComponent: () => import('./pages/aquiles/aquiles').then((m) => m.Aquiles),
   },
   {
     path: '**',
-    title: 'SYLUX · 404 — Rota fora da malha',
+    data: { seoKey: 'notFound' },
     loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),
   },
 ];

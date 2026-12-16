@@ -1,8 +1,16 @@
-import { AfterViewInit, Component, OnDestroy, ViewEncapsulation } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  OnDestroy,
+  ViewEncapsulation,
+  computed,
+  inject,
+} from '@angular/core';
 import anime from 'animejs';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
+import { I18nService } from '../../i18n';
 import { $, $$, clamp, lerp, rndi } from '../../core/dom';
 import { PAGE_PATH } from '../../core/page-links';
 import { PageRuntime } from '../../core/page-runtime';
@@ -17,7 +25,7 @@ interface SwitchPage {
 interface Card {
   t: string;
   d: string;
-  k: Array<[string, string]>;
+  k: Array<readonly [string, string]>;
 }
 
 @Component({
@@ -28,7 +36,14 @@ interface Card {
 })
 export class Echo implements AfterViewInit, OnDestroy {
   protected readonly here = PAGE_PATH.echo;
-  protected readonly slides = ['Abertura', 'Tese', 'Produto', 'Trajetória', 'Clientes', 'Contato'];
+  private readonly i18n = inject(I18nService);
+
+  protected readonly t = this.i18n.t;
+  protected readonly year = String(new Date().getFullYear());
+  protected readonly slides = computed(() => {
+    const names = this.i18n.list('echo.slides');
+    return names.length ? names : ['', '', '', '', '', ''];
+  });
   protected readonly pages: SwitchPage[] = [
     { t: '01 Orbit', f: PAGE_PATH.orbit },
     { t: '02 Paper', f: PAGE_PATH.paper },
@@ -38,38 +53,38 @@ export class Echo implements AfterViewInit, OnDestroy {
     { t: 'Hub', f: PAGE_PATH.hub },
   ];
 
-  private readonly CARDS: Card[] = [
+  private readonly cards = computed<readonly Card[]>(() => [
     {
       t: 'Conductor',
-      d: 'Compilador de intenção. Transforma uma descrição de resultado em um grafo executável de agentes, ferramentas e modelos — e recompila quando o contexto muda.',
+      d: this.t('echo.card.conductor.description'),
       k: [
-        ['Tempo de compilação', '612ms p50'],
-        ['Nós por grafo', 'até 240'],
-        ['Replanejamento', 'em voo'],
-        ['Formato', 'declarativo'],
+        [this.t('echo.card.conductor.k1.label'), this.t('echo.card.conductor.k1.value')],
+        [this.t('echo.card.conductor.k2.label'), this.t('echo.card.conductor.k2.value')],
+        [this.t('echo.card.conductor.k3.label'), this.t('echo.card.conductor.k3.value')],
+        [this.t('echo.card.conductor.k4.label'), this.t('echo.card.conductor.k4.value')],
       ],
     },
     {
       t: 'Resonance',
-      d: 'Camada de observação. Mede qualidade, custo e deriva semântica em cada execução e devolve o ajuste para o roteador antes que o usuário perceba.',
+      d: this.t('echo.card.resonance.description'),
       k: [
-        ['Traços/dia', '18M'],
-        ['Detecção de deriva', '4 min'],
-        ['Retenção', '90 dias'],
-        ['Replay', 'determinístico'],
+        [this.t('echo.card.resonance.k1.label'), this.t('echo.card.resonance.k1.value')],
+        [this.t('echo.card.resonance.k2.label'), this.t('echo.card.resonance.k2.value')],
+        [this.t('echo.card.resonance.k3.label'), this.t('echo.card.resonance.k3.value')],
+        [this.t('echo.card.resonance.k4.label'), this.t('echo.card.resonance.k4.value')],
       ],
     },
     {
       t: 'Silence',
-      d: 'Política de dado aplicada antes da saída. Residência por região, redação automática de PII e prova criptográfica de cada decisão tomada.',
+      d: this.t('echo.card.silence.description'),
       k: [
-        ['Redações/min', '620'],
-        ['Residências', 'BR · EU · US'],
-        ['Assinatura', 'ed25519'],
-        ['Certificações', 'SOC 2 · ISO 27001'],
+        [this.t('echo.card.silence.k1.label'), this.t('echo.card.silence.k1.value')],
+        [this.t('echo.card.silence.k2.label'), this.t('echo.card.silence.k2.value')],
+        [this.t('echo.card.silence.k3.label'), this.t('echo.card.silence.k3.value')],
+        [this.t('echo.card.silence.k4.label'), this.t('echo.card.silence.k4.value')],
       ],
     },
-  ];
+  ]);
 
   private readonly FOCUS = [
     { x: 0, y: 0, z: 9 },
@@ -263,7 +278,11 @@ export class Echo implements AfterViewInit, OnDestroy {
   }
 
   private initGL(): void {
-    this.R = new THREE.WebGLRenderer({ canvas: $<HTMLCanvasElement>('#gl'), antialias: true, alpha: true });
+    this.R = new THREE.WebGLRenderer({
+      canvas: $<HTMLCanvasElement>('#gl'),
+      antialias: true,
+      alpha: true,
+    });
     this.R.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.R.setSize(innerWidth, innerHeight);
     this.S = new THREE.Scene();
@@ -288,7 +307,12 @@ export class Echo implements AfterViewInit, OnDestroy {
 
     const wire = new THREE.Mesh(
       new THREE.IcosahedronGeometry(2.24, 1),
-      new THREE.MeshBasicMaterial({ color: 0xf0eee6, wireframe: true, transparent: true, opacity: 0.1 }),
+      new THREE.MeshBasicMaterial({
+        color: 0xf0eee6,
+        wireframe: true,
+        transparent: true,
+        opacity: 0.1,
+      }),
     );
     this.glass.add(wire);
 
@@ -359,7 +383,11 @@ export class Echo implements AfterViewInit, OnDestroy {
     this.gm.y = lerp(this.gm.y, this.gt.y, 0.05);
     this.energy = lerp(this.energy, this.audioOn ? 1 : 0, 0.03);
     this.glass.rotation.y += dt * (0.14 + this.energy * 0.16);
-    this.glass.rotation.x = lerp(this.glass.rotation.x, this.gm.y * 0.4 + Math.sin(this.T * 0.4) * 0.08, 0.05);
+    this.glass.rotation.x = lerp(
+      this.glass.rotation.x,
+      this.gm.y * 0.4 + Math.sin(this.T * 0.4) * 0.08,
+      0.05,
+    );
     this.glass.rotation.z = lerp(this.glass.rotation.z, this.gm.x * 0.2, 0.05);
     const pulse = 1 + Math.sin(this.T * 1.1) * 0.025 + this.energy * 0.06;
     this.glass.scale.setScalar(pulse * (1 + this.slideP * 0.12));
@@ -467,7 +495,13 @@ export class Echo implements AfterViewInit, OnDestroy {
     gsap.fromTo(this.C.position, { z: 20 }, { z: 9, duration: 3, ease: 'expo.out' });
     gsap.fromTo(this.glass.rotation, { y: -3 }, { y: 0, duration: 3.2, ease: 'expo.out' });
     this.revealSlide($('#s1'));
-    gsap.to('.s1-cta,.scrolldown', { opacity: 1, duration: 1, stagger: 0.15, delay: 0.9, ease: 'power2.out' });
+    gsap.to('.s1-cta,.scrolldown', {
+      opacity: 1,
+      duration: 1,
+      stagger: 0.15,
+      delay: 0.9,
+      ease: 'power2.out',
+    });
     gsap.from('.fabs .fb,.fab-main,.dots,.prog', {
       opacity: 0,
       y: 16,
@@ -635,7 +669,13 @@ export class Echo implements AfterViewInit, OnDestroy {
       }
       i = n;
       qs[i].classList.add('on');
-      anime({ targets: qs[i], opacity: [0, 1], translateY: [16, 0], duration: 700, easing: 'easeOutExpo' });
+      anime({
+        targets: qs[i],
+        opacity: [0, 1],
+        translateY: [16, 0],
+        duration: 700,
+        easing: 'easeOutExpo',
+      });
       anime({
         targets: $$('blockquote,cite', qs[i]),
         opacity: [0, 1],
@@ -647,7 +687,8 @@ export class Echo implements AfterViewInit, OnDestroy {
       btns.forEach((b, k) => {
         anime.remove($('i', b));
         $('i', b).style.transform = 'scaleX(0)';
-        if (k === i) anime({ targets: $('i', b), scaleX: [0, 1], duration: 6000, easing: 'linear' });
+        if (k === i)
+          anime({ targets: $('i', b), scaleX: [0, 1], duration: 6000, easing: 'linear' });
       });
       clearTimeout(timer);
       timer = this.rt.td.timeout(() => go((i + 1) % qs.length), 6000);
@@ -692,28 +733,32 @@ export class Echo implements AfterViewInit, OnDestroy {
   }
 
   private openCard(i: number): void {
-    const c = this.CARDS[i];
-    this.openMd(`<div class="kick" style="margin-bottom:10px">Instrumento 0${i + 1}</div><h3>${c.t}</h3><p>${c.d}</p>
+    const c = this.cards()[i];
+    const label = this.t('echo.card.label', { number: String(i + 1).padStart(2, '0') });
+    this
+      .openMd(`<div class="kick" style="margin-bottom:10px">${label}</div><h3>${c.t}</h3><p>${c.d}</p>
    <div class="kvv" style="display:flex;flex-direction:column;font-size:13px">
    ${c.k
      .map(
-       (k) => `<div style="display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)">
+       (
+         k,
+       ) => `<div style="display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)">
      <span style="color:var(--p3)">${k[0]}</span><span>${k[1]}</span></div>`,
      )
      .join('')}</div>
-   <button class="sb" style="margin-top:24px" data-modal>Falar com a gente</button>`);
+   <button class="sb" style="margin-top:24px" data-modal>${this.t('echo.card.cta')}</button>`);
   }
 
   private contactHTML(): string {
     return `
-  <div class="kick" style="margin-bottom:10px">Contato</div>
-  <h3>Vamos ouvir<br>o seu eco.</h3>
-  <p>Conte o que você está construindo. Respondemos em até 4 horas úteis com um plano concreto.</p>
+  <div class="kick" style="margin-bottom:10px">${this.t('echo.contact.kick')}</div>
+  <h3>${this.t('echo.contact.title')}</h3>
+  <p>${this.t('echo.contact.lead')}</p>
   <form id="ff">
-    <div class="ff"><input id="e1" type="text" required><label for="e1">Nome</label></div>
-    <div class="ff"><input id="e2" type="email" required><label for="e2">E-mail corporativo</label></div>
-    <div class="ff"><textarea id="e3"></textarea><label for="e3">O que você quer orquestrar?</label></div>
-    <button class="sb" type="submit">Enviar</button>
+    <div class="ff"><input id="e1" type="text" required><label for="e1">${this.t('echo.contact.name')}</label></div>
+    <div class="ff"><input id="e2" type="email" required><label for="e2">${this.t('echo.contact.email')}</label></div>
+    <div class="ff"><textarea id="e3"></textarea><label for="e3">${this.t('echo.contact.need')}</label></div>
+    <button class="sb" type="submit">${this.t('echo.contact.submit')}</button>
   </form>`;
   }
 
@@ -729,13 +774,18 @@ export class Echo implements AfterViewInit, OnDestroy {
       this.rt.td.on(f, 'submit', (e) => {
         e.preventDefault();
         const b = $('.sb', f);
-        b.textContent = 'Enviando…';
+        b.textContent = this.t('echo.contact.sending');
         this.rt.td.timeout(() => {
           this.mdb.innerHTML = `<div style="text-align:center;padding:16px 0">
         <div style="width:70px;height:70px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;margin:0 auto 22px">
         <svg id="ck" viewBox="0 0 24 24" style="width:28px;height:28px;stroke:var(--paper);fill:none;stroke-width:1.3;stroke-dasharray:40;stroke-dashoffset:40"><path d="M5 13l4 4L19 7"/></svg></div>
-        <h3>Ecoou.</h3><p style="color:var(--p2);margin-top:12px">Recebemos sua mensagem. Em breve você ouve de volta.</p></div>`;
-          anime({ targets: '#ck', strokeDashoffset: [40, 0], duration: 900, easing: 'easeOutExpo' });
+        <h3>${this.t('echo.contact.doneTitle')}</h3><p style="color:var(--p2);margin-top:12px">${this.t('echo.contact.doneLead')}</p></div>`;
+          anime({
+            targets: '#ck',
+            strokeDashoffset: [40, 0],
+            duration: 900,
+            easing: 'easeOutExpo',
+          });
           anime({
             targets: this.mdb.querySelectorAll('h3,p'),
             opacity: [0, 1],

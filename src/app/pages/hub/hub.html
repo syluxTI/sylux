@@ -5,34 +5,34 @@
 
 <main>
   <div class="head">
-    <button id="mark" aria-label="Alternar tema">
-      <img src="/assets/img/m.png" alt="SYLUX" />
+    <button id="mark" [attr.aria-label]="t('action.toggleTheme')">
+      <img src="/assets/img/m.png" [attr.alt]="t('brand.name')" />
     </button>
-    <div class="head-meta">Software House · T.I · Tráfego Pago<br />Soluções com IA · 2026</div>
+    <div class="head-meta">{{ t('brand.tagline') }}<br />{{ t('brand.subtitle') }}</div>
   </div>
 
   <section class="hero">
     <h1>
-      <span class="ln"><i>Software que resolve.</i></span>
       <span class="ln"
-        ><i><b>Tráfego que converte.</b></i></span
+        ><i>{{ t('hub.hero.line1') }}</i></span
+      >
+      <span class="ln"
+        ><i
+          ><b>{{ t('hub.hero.line2') }}</b></i
+        ></span
       >
     </h1>
-    <p id="heroP">
-      Somos uma software house e um time de resolução de problemas de T.I. Oito produtos prontos
-      para operar o seu negócio, de CRM a bilheteria, e tráfego pago com IA para que cada sistema
-      entregue resultado, não só tela.
-    </p>
+    <p id="heroP">{{ t('hub.hero.lead') }}</p>
   </section>
 
   <section class="novos-sec">
     <div class="pills-head novos-head">
-      <span>Lançamentos</span>
-      <span>{{ novos.length }} produtos grandes · clique para abrir</span>
+      <span>{{ t('hub.launches.label') }}</span>
+      <span>{{ t('hub.launches.count', { count: novos().length }) }}</span>
     </div>
 
     <div class="novos" role="list">
-      @for (n of novos; track n.name) {
+      @for (n of novos(); track n.name) {
         <div class="novo-wrap" role="listitem">
           <button class="novo" type="button" (click)="go(n.f)">
             <span class="novo-base" aria-hidden="true"></span>
@@ -42,7 +42,7 @@
 
             <span class="novo-marca">
               <span class="novo-logo" [class]="'novo-logo--' + n.logo" aria-hidden="true"></span>
-              <span class="novo-selo">Novo</span>
+              <span class="novo-selo">{{ t('hub.card.new') }}</span>
             </span>
 
             <span class="novo-corpo">
@@ -63,8 +63,8 @@
               </span>
 
               <span class="novo-go">
-                Abrir {{ n.name }}
-                <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                {{ t('action.openNamed', { name: n.name }) }}
+                <svg viewBox="0 0 24 24" data-flip="dir"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
               </span>
             </span>
           </button>
@@ -75,12 +75,12 @@
 
   <section class="pills-sec">
     <div class="pills-head">
-      <span>Produtos & serviços</span>
-      <span>{{ products.length }} soluções · clique para abrir</span>
+      <span>{{ t('hub.products.label') }}</span>
+      <span>{{ t('hub.products.count', { count: products().length }) }}</span>
     </div>
 
     <div class="pills" role="list">
-      @for (p of products; track p.name) {
+      @for (p of products(); track p.name) {
         <div class="pill-wrap" role="listitem">
           <button
             class="pill"
@@ -100,7 +100,10 @@
             <span class="pbody">
               <span class="pinner">
                 <span class="pdesc">{{ p.d }}</span>
-                <span class="pwho"><b>Pra quem</b>{{ p.who }}</span>
+                <span class="pwho"
+                  ><b>{{ t('hub.card.for') }}</b
+                  >{{ p.who }}</span
+                >
                 <span class="ptags">
                   @for (g of p.g; track g) {
                     <span class="tg">{{ g }}</span>
@@ -108,8 +111,9 @@
                 </span>
                 @if (p.f) {
                   <span class="popen"
-                    >Abrir {{ p.name
-                    }}<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6" /></svg
+                    >{{ t('action.openNamed', { name: p.name })
+                    }}<svg viewBox="0 0 24 24" data-flip="dir">
+                      <path d="M5 12h14M13 6l6 6-6 6" /></svg
                   ></span>
                 }
               </span>
@@ -121,11 +125,11 @@
   </section>
 
   <div class="foot">
-    <span>© 2026 SYLUX Technologies</span>
-    <span>HorsePass · Aquiles · LoopGate · Pulse · Atlas · Forge · Lens · Slot</span>
-    <span>Use ← → e ⏎ para navegar</span>
+    <span>{{ t('brand.copyright', { year: year }) }}</span>
+    <span>{{ t('hub.foot.stack') }}</span>
+    <span>{{ t('hint.keyboard') }}</span>
   </div>
 </main>
 
 <div class="pt" id="pt"><i></i><i></i><i></i><i></i><i></i></div>
-<div class="pt-t" id="ptT">SYLUX</div>
+<div class="pt-t" id="ptT">{{ t('brand.name') }}</div>

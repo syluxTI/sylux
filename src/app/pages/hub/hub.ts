@@ -1,6 +1,14 @@
-import { AfterViewInit, Component, OnDestroy, ViewEncapsulation } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  OnDestroy,
+  ViewEncapsulation,
+  computed,
+  inject,
+} from '@angular/core';
 import anime from 'animejs';
 import { gsap } from 'gsap';
+import { I18nService } from '../../i18n';
 import { $, $$, lerp, rnd } from '../../core/dom';
 import { PAGE_PATH } from '../../core/page-links';
 import { PageRuntime } from '../../core/page-runtime';
@@ -11,7 +19,7 @@ interface HubProduct {
   what: string;
   who: string;
   d: string;
-  g: string[];
+  g: readonly string[];
   f: string | null;
 }
 
@@ -22,7 +30,7 @@ interface HubNovo {
   logo: string;
   what: string;
   d: string;
-  g: string[];
+  g: readonly string[];
   f: string;
 }
 
@@ -41,86 +49,91 @@ interface NetPoint {
   encapsulation: ViewEncapsulation.None,
 })
 export class Hub implements AfterViewInit, OnDestroy {
-  protected readonly novos: HubNovo[] = [
+  private readonly i18n = inject(I18nService);
+
+  protected readonly t = this.i18n.t;
+  protected readonly year = String(new Date().getFullYear());
+
+  protected readonly novos = computed<readonly HubNovo[]>(() => [
     {
-      n: 'Lançamento 01',
+      n: this.t('hub.card.launch', { number: '01' }),
       name: 'HorsePass',
       letras: [...'HorsePass'],
       logo: 'horsepass',
-      what: 'Credenciamento, bilheteria e meta ao vivo',
-      d: 'O PWA que credencia, valida e vende no mesmo lugar. Leitura de QR, busca por documento, caixa, ranking e a meta da equipe atualizando em tempo real na mão de quem está na porta.',
-      g: ['QR de uso único', 'Caixa e vendas', 'Painel ao vivo', 'PWA'],
+      what: this.t('hub.launch.horsepass.what'),
+      d: this.t('hub.launch.horsepass.description'),
+      g: this.i18n.list('hub.launch.horsepass.tags'),
       f: PAGE_PATH.horsepass,
     },
     {
-      n: 'Lançamento 02',
+      n: this.t('hub.card.launch', { number: '02' }),
       name: 'Aquiles',
       letras: [...'Aquiles'],
       logo: 'aquiles',
-      what: 'CRM de marketing, comercial e CS',
-      d: 'Contatos, funis, atividades, atendimento e BI num sistema só. Simples para quem nunca usou um CRM, fundo para quem vive dentro de um — com automação sem código e dado vivo no painel.',
-      g: ['Funis', 'Atendimento', 'Automações', 'BI em tempo real'],
+      what: this.t('hub.launch.aquiles.what'),
+      d: this.t('hub.launch.aquiles.description'),
+      g: this.i18n.list('hub.launch.aquiles.tags'),
       f: PAGE_PATH.aquiles,
     },
     {
-      n: 'Lançamento 03',
+      n: this.t('hub.card.launch', { number: '03' }),
       name: 'LoopGate',
       letras: [...'LoopGate'],
       logo: 'loopgate',
-      what: 'Processos e controle de acesso',
-      d: 'Processo desenhado e portaria digital no mesmo fluxo. Cada etapa com dono, prazo e aprovação; cada acesso liberado por QR, com registro de quem entrou, quando e por quê.',
-      g: ['Processos', 'Aprovações', 'Controle de acesso', 'Auditoria'],
+      what: this.t('hub.launch.loopgate.what'),
+      d: this.t('hub.launch.loopgate.description'),
+      g: this.i18n.list('hub.launch.loopgate.tags'),
       f: 'https://loopgate.sylux.com.br',
     },
-  ];
+  ]);
 
-  protected readonly products: HubProduct[] = [
+  protected readonly products = computed<readonly HubProduct[]>(() => [
     {
       n: '01',
       name: 'Pulse',
-      what: 'CRM',
-      who: 'Times comerciais, SDRs e atendimento',
-      d: 'Funil, WhatsApp e automação de vendas num só lugar. Leads chegam do tráfego já qualificados pela IA, com histórico, score e próxima ação sugerida.',
-      g: ['Funil', 'WhatsApp', 'Score por IA'],
+      what: this.t('hub.product.pulse.what'),
+      who: this.t('hub.product.pulse.who'),
+      d: this.t('hub.product.pulse.description'),
+      g: this.i18n.list('hub.product.pulse.tags'),
       f: PAGE_PATH.orbit,
     },
     {
       n: '02',
       name: 'Atlas',
-      what: 'ERP',
-      who: 'Empresas que precisam de fiscal, compras e vendas integrados',
-      d: 'Compras, vendas, fiscal e contabilidade conversando entre si. Emissão de notas, conciliação e relatórios em tempo real, moldados ao seu processo.',
-      g: ['Fiscal', 'NF-e', 'Sob medida'],
+      what: this.t('hub.product.atlas.what'),
+      who: this.t('hub.product.atlas.who'),
+      d: this.t('hub.product.atlas.description'),
+      g: this.i18n.list('hub.product.atlas.tags'),
       f: PAGE_PATH.paper,
     },
     {
       n: '03',
       name: 'Forge',
-      what: 'MRP',
-      who: 'Indústrias, fábricas e manufatura sob encomenda',
-      d: 'Planejamento de produção, ordens, insumos e capacidade. Calcula o que comprar, quando produzir e onde está o gargalo antes de ele parar a linha.',
-      g: ['Produção', 'Ordens', 'Insumos'],
+      what: this.t('hub.product.forge.what'),
+      who: this.t('hub.product.forge.who'),
+      d: this.t('hub.product.forge.description'),
+      g: this.i18n.list('hub.product.forge.tags'),
       f: PAGE_PATH.grid,
     },
     {
       n: '04',
       name: 'Lens',
-      what: 'Auditoria financeira',
-      who: 'CFOs, controllers, contadores e sócios',
-      d: 'Varredura de lançamentos, conciliação e desvios. A IA cruza extrato, notas e razão e aponta onde o dinheiro está vazando, com evidência.',
-      g: ['Conciliação', 'Desvios', 'Evidências'],
+      what: this.t('hub.product.lens.what'),
+      who: this.t('hub.product.lens.who'),
+      d: this.t('hub.product.lens.description'),
+      g: this.i18n.list('hub.product.lens.tags'),
       f: PAGE_PATH.flux,
     },
     {
       n: '05',
       name: 'Slot',
-      what: 'Sistema de agendamento',
-      who: 'Clínicas, salões, consultórios e prestadores de serviço',
-      d: 'Agenda online com confirmação automática pelo WhatsApp, lembretes, encaixes e controle de faltas. O cliente marca sozinho, você só atende.',
-      g: ['Agenda', 'Lembretes', 'Confirmação'],
+      what: this.t('hub.product.slot.what'),
+      who: this.t('hub.product.slot.who'),
+      d: this.t('hub.product.slot.description'),
+      g: this.i18n.list('hub.product.slot.tags'),
       f: PAGE_PATH.echo,
     },
-  ];
+  ]);
 
   protected open = -1;
 
@@ -162,7 +175,7 @@ export class Hub implements AfterViewInit, OnDestroy {
   }
 
   protected tap(i: number, e: Event): void {
-    const p = this.products[i];
+    const p = this.products()[i];
     if (p.f && (e.target as Element).closest('.popen')) {
       e.preventDefault();
       this.go(p.f);
@@ -312,7 +325,7 @@ export class Hub implements AfterViewInit, OnDestroy {
 
   private keyboard(): void {
     this.rt.td.on<KeyboardEvent>(window, 'keydown', (e) => {
-      const n = this.products.length;
+      const n = this.products().length;
       if (
         e.key === 'ArrowDown' ||
         e.key === 'ArrowRight' ||
@@ -326,7 +339,7 @@ export class Hub implements AfterViewInit, OnDestroy {
       }
       if (e.key === 'Escape') this.open = -1;
       if (e.key === 'Enter' && this.open >= 0) {
-        const f = this.products[this.open].f;
+        const f = this.products()[this.open].f;
         if (f) this.go(f);
       }
     });
