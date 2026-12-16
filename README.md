@@ -114,18 +114,26 @@ O site detecta o idioma do visitante e traduz toda a interface sem recarregar a 
 
 1. `?lang=` na URL (também aceita `hl` e `locale`);
 2. escolha anterior salva em `localStorage`;
-3. negociação por pontuação entre `navigator.languages` e a geolocalização aproximada por IP;
-4. `pt-BR` como padrão.
+3. **país do IP** — define o idioma;
+4. navegador, quando o país não tem nenhum idioma atendido;
+5. `pt-BR` como padrão.
 
-Na negociação, o navegador pesa mais que o IP: o IP nunca troca o idioma pedido pelo navegador, ele
-só desempata a **região** (navegador `en` + IP no Reino Unido → `en-GB`; navegador `pt-BR` + IP nos
-EUA → `pt-BR`). Quando o navegador não ajuda, o país decide (IP no Japão → `ja-JP`).
+O país manda: navegador em português com IP no Japão abre em japonês; navegador em inglês com IP no
+Brasil abre em português. O navegador entra como desempate **dentro** dos idiomas daquele país — na
+Suíça, um navegador em francês leva a `fr-FR`; no Reino Unido, um navegador em inglês genérico leva a
+`en-GB` e não a `en-US`. Quando o país não tem idioma atendido (Rússia, Polônia), o navegador decide.
 
 **Geolocalização.** `GeoService` consulta, em cadeia, `ipwho.is`, `ipapi.co` e `api.country.is`, com
-timeout de 2,5s, cache de 12h em `localStorage`, respeito a _Do Not Track_ e falha silenciosa. A
-consulta roda depois da primeira pintura: a página abre com o idioma do navegador e, se o IP refinar
-a região, o texto troca em seguida — sem reload. Provedores, timeout e TTL são trocáveis em
-`provideI18n({ geo: { ... } })`.
+timeout de 2,5 s por provedor, cache de 12 h em `localStorage` e falha silenciosa. A consulta roda
+**antes da primeira pintura**, com prazo de 1,2 s (`provideI18n({ waitForGeoMs })`): dentro do prazo,
+a página já abre no idioma do país, sem piscar; se estourar, abre no idioma do navegador e troca
+sozinha assim que a resposta chega — sem reload. Em visitas seguintes o cache responde na hora.
+Medido aqui: 230 ms para a resposta do `ipwho.is` numa visita nova.
+
+`respectDoNotTrack` vem **desligado** para que a detecção funcione também em navegadores com _Do Not
+Track_ ativo — a consulta devolve só país e região, sem cookie e sem identificador. Para voltar a
+respeitar o sinal, `provideI18n({ geo: { respectDoNotTrack: true } })`; nesses navegadores o idioma
+passa a vir do navegador.
 
 **Idiomas.** `pt-BR`, `en-US`, `en-GB`, `es-ES`, `fr-FR`, `de-DE`, `ja-JP` e `zh-CN`. Cada catálogo é
 um chunk lazy em `src/app/i18n/translations/<locale>/`, dividido por página. `en-GB` herda `en-US` e

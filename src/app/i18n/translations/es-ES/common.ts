@@ -3,7 +3,7 @@ export const common = {
   'lang.auto': 'Volver a la detección automática',
   'lang.aria.button': 'Idioma actual: {language}. Abrir el selector de idiomas',
   'lang.aria.list': 'Idiomas disponibles',
-  'lang.source.geo': 'Detectado por {place} y por tu navegador',
+  'lang.source.geo': 'Detectado por tu ubicación ({place})',
   'lang.source.browser': 'Detectado por tu navegador',
   'lang.source.url': 'Definido por la dirección de la página',
   'lang.source.storage': 'Tu elección anterior',

@@ -104,51 +104,75 @@ describe('catálogos de tradução', () => {
 });
 
 describe('negociação de locale', () => {
-  it('usa o navegador como sinal principal e o IP apenas para refinar a região', () => {
-    const result = negotiateLocale({
-      navigatorLanguages: ['en'],
-      geo: { countryCode: 'GB' },
-    });
-    expect(result.locale).toBe('en-GB');
-    expect(result.source).toBe('negotiated');
-  });
-
-  it('não deixa o IP sobrepor o idioma pedido pelo navegador', () => {
-    const result = negotiateLocale({
+  it('deixa o país do IP decidir o idioma', () => {
+    const resultado = negotiateLocale({
       navigatorLanguages: ['pt-BR', 'pt'],
       geo: { countryCode: 'US', regionCode: 'CA' },
     });
-    expect(result.locale).toBe('pt-BR');
+    expect(resultado.locale).toBe('en-US');
+    expect(resultado.source).toBe('negotiated');
   });
 
-  it('escolhe a variante americana quando o IP aponta para os Estados Unidos', () => {
-    const result = negotiateLocale({
-      navigatorLanguages: ['en'],
-      geo: { countryCode: 'US' },
-    });
-    expect(result.locale).toBe('en-US');
+  it('usa o país também quando o navegador fala outro idioma suportado', () => {
+    expect(
+      negotiateLocale({
+        navigatorLanguages: ['en-US', 'en'],
+        geo: { countryCode: 'JP' },
+      }).locale,
+    ).toBe('ja-JP');
+    expect(
+      negotiateLocale({
+        navigatorLanguages: ['ja-JP'],
+        geo: { countryCode: 'BR' },
+      }).locale,
+    ).toBe('pt-BR');
   });
 
-  it('cai para o idioma do país quando o navegador não ajuda', () => {
-    const result = negotiateLocale({
-      navigatorLanguages: ['sv-SE'],
-      geo: { countryCode: 'JP' },
-    });
-    expect(result.locale).toBe('ja-JP');
+  it('usa o navegador para escolher a variante regional do mesmo idioma', () => {
+    expect(negotiateLocale({ navigatorLanguages: ['en'], geo: { countryCode: 'GB' } }).locale).toBe(
+      'en-GB',
+    );
+    expect(negotiateLocale({ navigatorLanguages: ['en'], geo: { countryCode: 'US' } }).locale).toBe(
+      'en-US',
+    );
   });
 
-  it('respeita a escolha salva e o parâmetro da URL acima de tudo', () => {
+  it('usa o navegador para desempatar em país com mais de um idioma', () => {
+    expect(
+      negotiateLocale({ navigatorLanguages: ['fr-FR'], geo: { countryCode: 'CH' } }).locale,
+    ).toBe('fr-FR');
+    expect(
+      negotiateLocale({ navigatorLanguages: ['de-DE'], geo: { countryCode: 'CH' } }).locale,
+    ).toBe('de-DE');
+    expect(
+      negotiateLocale({
+        navigatorLanguages: ['fr-CA'],
+        geo: { countryCode: 'CA', regionCode: 'QC' },
+      }).locale,
+    ).toBe('fr-FR');
+  });
+
+  it('cai no navegador quando o país não tem idioma atendido', () => {
+    expect(
+      negotiateLocale({ navigatorLanguages: ['de-DE'], geo: { countryCode: 'RU' } }).locale,
+    ).toBe('de-DE');
+    expect(
+      negotiateLocale({ navigatorLanguages: ['pt-BR'], geo: { countryCode: 'PL' } }).locale,
+    ).toBe('pt-BR');
+  });
+
+  it('respeita a escolha salva e o parâmetro da URL acima do IP', () => {
     expect(
       negotiateLocale({
         navigatorLanguages: ['de-DE'],
-        geo: { countryCode: 'DE' },
+        geo: { countryCode: 'JP' },
         stored: 'ja-JP',
       }).locale,
     ).toBe('ja-JP');
     expect(
       negotiateLocale({
         navigatorLanguages: ['de-DE'],
-        geo: { countryCode: 'DE' },
+        geo: { countryCode: 'JP' },
         stored: 'ja-JP',
         urlLang: 'fr-FR',
       }).locale,
@@ -156,9 +180,9 @@ describe('negociação de locale', () => {
   });
 
   it('usa o padrão quando não há nenhum sinal', () => {
-    const result = negotiateLocale({ navigatorLanguages: [], geo: null });
-    expect(result.locale).toBe(DEFAULT_LOCALE);
-    expect(result.source).toBe('default');
+    const resultado = negotiateLocale({ navigatorLanguages: [], geo: null });
+    expect(resultado.locale).toBe(DEFAULT_LOCALE);
+    expect(resultado.source).toBe('default');
   });
 
   it('interpreta códigos de idioma soltos na URL', () => {

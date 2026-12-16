@@ -110,7 +110,7 @@ export const DEFAULT_GEO_CONFIG: GeoConfig = {
   enabled: true,
   timeoutMs: 2500,
   cacheTtlMs: 12 * 60 * 60 * 1000,
-  respectDoNotTrack: true,
+  respectDoNotTrack: false,
   storageKey: 'sylux.geo',
   providers: [IPWHOIS_PROVIDER, IPAPI_PROVIDER, COUNTRY_IS_PROVIDER],
 };

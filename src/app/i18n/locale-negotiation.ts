@@ -37,11 +37,12 @@ export interface NegotiationResult {
   readonly geoLanguages: readonly string[];
 }
 
-const NAVIGATOR_BASE = 100;
+const GEO_BASE = 100;
+const GEO_DECAY = 0.82;
+const NAVIGATOR_BASE = 62;
 const NAVIGATOR_DECAY = 0.78;
-const GEO_BASE = 58;
-const GEO_DECAY = 0.8;
 const REGION_MATCH_BONUS = 14;
+const CONFIRMED_BY_NAVIGATOR_BONUS = 28;
 
 const EXACT = 1;
 const LANGUAGE_ONLY = 0.8;
@@ -125,6 +126,18 @@ export function negotiateLocale(input: NegotiationInput): NegotiationResult {
       entry.score += REGION_MATCH_BONUS;
       entry.reasons.push(`geo país ${country} confirma a região · +${REGION_MATCH_BONUS}`);
     }
+  }
+
+  const idiomasDoPais = new Set(geoLanguages.map((tag) => parseTag(tag).language));
+  const idiomasDoNavegador = new Set(navigatorLanguages.map((tag) => parseTag(tag).language));
+  for (const code of LOCALE_CODES) {
+    const idioma = LOCALES[code].language;
+    if (!idiomasDoPais.has(idioma) || !idiomasDoNavegador.has(idioma)) continue;
+    const entry = scores.get(code)!;
+    entry.score += CONFIRMED_BY_NAVIGATOR_BONUS;
+    entry.reasons.push(
+      `navegador confirma ${idioma} entre os idiomas do país · +${CONFIRMED_BY_NAVIGATOR_BONUS}`,
+    );
   }
 
   const ranking: LocaleScore[] = LOCALE_CODES.map((code) => ({

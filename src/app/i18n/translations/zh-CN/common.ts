@@ -3,7 +3,7 @@ export const common = {
   'lang.auto': '恢复自动识别',
   'lang.aria.button': '当前语言：{language}。打开语言选择器',
   'lang.aria.list': '可选语言',
-  'lang.source.geo': '根据 {place} 和浏览器设置识别',
+  'lang.source.geo': '根据你的所在地识别（{place}）',
   'lang.source.browser': '根据浏览器设置识别',
   'lang.source.url': '由页面地址指定',
   'lang.source.storage': '您上次的选择',

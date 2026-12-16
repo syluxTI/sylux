@@ -3,7 +3,7 @@ export const common = {
   'lang.auto': '自動判定に戻す',
   'lang.aria.button': '現在の言語：{language}。言語セレクターを開く',
   'lang.aria.list': '利用できる言語',
-  'lang.source.geo': '{place} とブラウザーの設定から判定',
+  'lang.source.geo': '所在地から判定（{place}）',
   'lang.source.browser': 'ブラウザーの設定から判定',
   'lang.source.url': 'ページのURLで指定',
   'lang.source.storage': '前回の選択',

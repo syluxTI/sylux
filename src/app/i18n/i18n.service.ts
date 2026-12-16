@@ -1,5 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
-import { GeoService } from './geo.service';
+import { GeoLocation, GeoService } from './geo.service';
 import {
   DateStyleName,
   RegionalPreferences,
@@ -16,6 +16,7 @@ import {
   formatTime,
   regionalPreferences,
 } from './locale-format';
+import { I18N_SETTINGS } from './i18n.providers';
 import {
   LocaleSource,
   NegotiationResult,
@@ -43,6 +44,7 @@ const STORAGE_KEY = 'sylux.locale';
 @Injectable({ providedIn: 'root' })
 export class I18nService {
   private readonly geoService = inject(GeoService);
+  private readonly options = inject(I18N_SETTINGS);
 
   private readonly catalogs = new Map<LocaleCode, TranslationCatalog>();
   private readonly missing = new Set<string>();
@@ -101,19 +103,42 @@ export class I18nService {
   readonly has = (key: string): boolean => this.lookup(this.catalogSignal(), key) !== null;
 
   async init(): Promise<void> {
-    const fast = negotiateLocale({
-      navigatorLanguages: readNavigatorLanguages(),
-      geo: null,
-      stored: this.readStored(),
-      urlLang: resolveUrlLang(location.search),
+    const navigatorLanguages = readNavigatorLanguages();
+    const stored = this.readStored();
+    const urlLang = resolveUrlLang(location.search);
+    const escolhido = isLocaleCode(urlLang) || isLocaleCode(stored);
+    this.manualSignal.set(escolhido);
+
+    const geo = escolhido ? null : await this.geoDentroDoPrazo();
+
+    const resultado = negotiateLocale({
+      navigatorLanguages,
+      geo: geo ? { countryCode: geo.countryCode, regionCode: geo.regionCode } : null,
+      stored,
+      urlLang,
     });
 
-    this.negotiationSignal.set(fast);
-    this.manualSignal.set(fast.source === 'url' || fast.source === 'storage');
-    await this.apply(fast.locale, fast.source);
+    this.negotiationSignal.set(resultado);
+    await this.apply(resultado.locale, resultado.source);
     this.readySignal.set(true);
 
-    void this.refineWithGeo();
+    if (!escolhido && !geo) void this.refineWithGeo();
+  }
+
+  private async geoDentroDoPrazo(): Promise<GeoLocation | null> {
+    const prazo = this.options.waitForGeoMs;
+    const deteccao = this.geoService.detect();
+    if (prazo <= 0) return null;
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const limite = new Promise<null>((resolve) => {
+      timer = setTimeout(() => resolve(null), prazo);
+    });
+    try {
+      return await Promise.race([deteccao, limite]);
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   async setLocale(

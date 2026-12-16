@@ -3,7 +3,7 @@ export const common = {
   'lang.auto': 'Zurück zur automatischen Erkennung',
   'lang.aria.button': 'Aktuelle Sprache: {language}. Sprachauswahl öffnen',
   'lang.aria.list': 'Verfügbare Sprachen',
-  'lang.source.geo': 'Erkannt über {place} und Ihren Browser',
+  'lang.source.geo': 'Anhand Ihres Standorts erkannt ({place})',
   'lang.source.browser': 'Über Ihren Browser erkannt',
   'lang.source.url': 'Über die Seitenadresse festgelegt',
   'lang.source.storage': 'Ihre vorherige Auswahl',
