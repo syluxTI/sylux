@@ -118,6 +118,17 @@ $hub-bp-xl: 1560px;
   --shadow-float: 0 1px 0 rgba(240, 238, 230, 0.16) inset, 0 30px 80px rgba(0, 0, 0, 0.62);
   --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.45);
 
+  --glass-blur: 18px;
+  --glass-blur-strong: 26px;
+  --glass-saturate: 150%;
+  --glass-filter: blur(var(--glass-blur)) saturate(var(--glass-saturate));
+  --glass-filter-strong: blur(var(--glass-blur-strong)) saturate(var(--glass-saturate));
+  --glass-fill: linear-gradient(170deg, rgba(240, 238, 230, 0.1), rgba(240, 238, 230, 0.03));
+  --glass-fill-solid: linear-gradient(170deg, rgba(20, 20, 23, 0.86), rgba(13, 13, 16, 0.92));
+  --glass-fill-raise: rgba(240, 238, 230, 0.06);
+  --glass-fill-raise-solid: rgba(22, 22, 25, 0.9);
+  --glass-edge: 0 1px 0 rgba(240, 238, 230, 0.16) inset, 0 0 0 var(--hair) rgba(240, 238, 230, 0.04) inset;
+
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --pe: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-flat: cubic-bezier(0.22, 0.61, 0.36, 1);

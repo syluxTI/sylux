@@ -73,26 +73,36 @@
   border: 0;
 }
 
+@mixin glass($filter: var(--glass-filter), $fill: var(--glass-fill), $fill-solid: var(--glass-fill-solid)) {
+  background: $fill-solid;
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    background: $fill;
+    -webkit-backdrop-filter: $filter;
+    backdrop-filter: $filter;
+  }
+}
+
 @mixin panel($radius: var(--r), $pad: var(--pad-card)) {
   position: relative;
   border-radius: $radius;
   border: var(--hair) solid var(--line);
-  background: var(--surface-glass);
-  box-shadow: var(--shadow-raise);
+  @include glass;
+  box-shadow: var(--glass-edge), var(--shadow-panel);
   padding: $pad;
 }
 
 @mixin panel-flat($radius: var(--r-md)) {
   border-radius: $radius;
   border: var(--hair) solid var(--line);
-  background: var(--surface-raise);
+  @include glass($fill: var(--glass-fill-raise), $fill-solid: var(--glass-fill-raise-solid));
 }
 
 @mixin float($radius: var(--r-xl)) {
+  position: relative;
   border-radius: $radius;
   border: var(--hair) solid var(--line);
-  background: var(--surface-2);
-  box-shadow: var(--shadow-float);
+  @include glass($filter: var(--glass-filter-strong));
+  box-shadow: var(--glass-edge), var(--shadow-float);
 }
 
 @mixin focus-ring($offset: 2px, $color: var(--paper)) {

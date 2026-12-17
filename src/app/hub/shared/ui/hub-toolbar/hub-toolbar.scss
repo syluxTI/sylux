@@ -9,7 +9,7 @@
   padding: var(--sp-3) var(--sp-4);
   border-radius: var(--r-md);
   border: var(--hair) solid var(--line);
-  background: var(--surface-raise);
+  @include m.glass($fill: var(--glass-fill-raise), $fill-solid: var(--glass-fill-raise-solid));
   min-width: 0;
 }
 

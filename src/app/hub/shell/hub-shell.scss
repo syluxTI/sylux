@@ -31,8 +31,10 @@
   flex-direction: column;
   gap: 18px;
   padding: 20px 14px 16px;
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  backdrop-filter: blur(22px) saturate(140%);
   border-right: 1px solid var(--pline, rgba(240, 238, 230, 0.13));
-  background: var(--ink-2, #0d0d0c);
+  background: rgba(13, 13, 16, 0.72);
   overflow: hidden;
 }
 

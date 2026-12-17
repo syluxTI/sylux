@@ -8,6 +8,7 @@
   min-width: 0;
   border-radius: var(--r-md);
   border: var(--hair) solid var(--line);
+  @include m.glass($fill: var(--glass-fill-raise), $fill-solid: var(--glass-fill-raise-solid));
   overflow: hidden;
 }
 

@@ -9,8 +9,8 @@
   min-width: 0;
   border-radius: var(--r);
   border: var(--hair) solid var(--line);
-  background: var(--surface-glass);
-  box-shadow: var(--shadow-raise);
+  @include m.glass;
+  box-shadow: var(--glass-edge), var(--shadow-panel);
 }
 
 :host(.is-dense) {
