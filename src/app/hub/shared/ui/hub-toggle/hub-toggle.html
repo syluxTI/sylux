@@ -1,0 +1,15 @@
+<button
+  type="button"
+  class="track"
+  role="switch"
+  [attr.aria-checked]="checked()"
+  [attr.aria-label]="label() || null"
+  [disabled]="disabled()"
+  (click)="toggle()"
+>
+  <span class="knob" aria-hidden="true"></span>
+</button>
+
+@if (label()) {
+  <span class="label" (click)="toggle()">{{ label() }}</span>
+}

@@ -1,0 +1,170 @@
+@use '../../../styles/mixins' as *;
+
+:host {
+  @include panel(var(--r), var(--pad-card));
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  overflow: hidden;
+  transition: border-color var(--d-color) var(--ease), transform var(--d-move) var(--ease);
+}
+
+@include motion-safe {
+  :host:hover {
+    border-color: var(--line-strong);
+    transform: translateY(-2px);
+  }
+}
+
+.tone {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: var(--bar);
+  background: var(--text-3);
+  border-radius: var(--r) var(--r) 0 0;
+}
+
+.scan {
+  position: absolute;
+  inset: var(--bar) 0 auto 0;
+  height: var(--hair);
+  transform-origin: left center;
+  background: linear-gradient(90deg, transparent, var(--cold), transparent);
+  opacity: 0.3;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+
+.ident {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.kind {
+  @include label(var(--fs-label), var(--tr-label), var(--text-3));
+}
+
+.name {
+  @include display(var(--fs-h3), var(--fw-light), var(--tr-h3), var(--lh-h3));
+  margin: 0;
+  color: var(--text);
+}
+
+.slug {
+  @include mono(var(--fs-mono-sm), var(--text-3));
+}
+
+.running {
+  @include mono(var(--fs-mono-sm), var(--cold));
+  margin: 0;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--sp-3);
+  margin: 0;
+  padding: var(--sp-4) 0;
+  border-top: var(--hair) solid var(--line);
+  border-bottom: var(--hair) solid var(--line);
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+dt {
+  @include label(var(--fs-label), var(--tr-micro), var(--text-3));
+}
+
+dd {
+  margin: 0;
+  min-width: 0;
+}
+
+.mono {
+  @include mono(var(--fs-mono), var(--text-2));
+  overflow-wrap: anywhere;
+}
+
+.pending {
+  @include mono(var(--fs-mono-sm), var(--warn));
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1);
+
+  .mono {
+    color: var(--warn);
+  }
+}
+
+.outcome {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2);
+  font-size: var(--fs-micro);
+  color: var(--text-2);
+
+  &[data-ok='true'] {
+    color: var(--ok);
+  }
+
+  &[data-ok='false'] {
+    color: var(--hot);
+  }
+
+  .mono {
+    @include mono(var(--fs-mono-sm), currentColor);
+  }
+}
+
+.outcome-message {
+  color: var(--text-2);
+  flex: 1 1 100%;
+}
+
+.checks-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.label {
+  @include label(var(--fs-label), var(--tr-label), var(--text-3));
+  margin: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: auto;
+  padding-top: var(--sp-1);
+}
+
+:host([data-state='online']) .tone {
+  background: var(--ok);
+}
+
+:host([data-state='degraded']) .tone,
+:host([data-state='checking']) .tone {
+  background: var(--warn);
+}
+
+:host([data-state='offline']) .tone {
+  background: var(--hot);
+}

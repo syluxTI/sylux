@@ -1,0 +1,10 @@
+<span class="mark" aria-hidden="true">
+  <span class="mark__halo" #halo></span>
+  <span class="mark__dot"></span>
+</span>
+
+<span class="text">{{ text() }}</span>
+
+@if (latencyText()) {
+  <span class="latency">{{ latencyText() }}</span>
+}

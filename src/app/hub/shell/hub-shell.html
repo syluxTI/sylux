@@ -1,0 +1,115 @@
+<div class="shell" [class.shell--collapsed]="collapsed()">
+  @defer (on idle) {
+    <hub-ambient-layer [activity]="ambientActivity()" [dormant]="ambientDormant()" />
+  }
+
+  <aside class="side" [attr.aria-expanded]="!collapsed()">
+    <div class="side__brand" #brandHost>
+      <span class="side__mark" aria-hidden="true">SX</span>
+      <span class="side__name">SYLUX</span>
+      <span class="side__tag">plataforma</span>
+    </div>
+
+    <nav class="side__nav" aria-label="Módulos da plataforma" (keydown)="onNavKeydown($event)">
+      @for (module of modules; track module.path) {
+        <a
+          class="nav"
+          [routerLink]="module.path"
+          routerLinkActive="nav--active"
+          [hubNavItem]="module.label"
+          [attr.aria-label]="module.label + ' — ' + module.hint"
+          [attr.title]="module.label + ' (Alt+' + module.shortcut + ')'"
+        >
+          <span class="nav__code" aria-hidden="true">{{ module.code }}</span>
+          <span class="nav__body">
+            <span class="nav__label">{{ module.label }}</span>
+            <span class="nav__hint">{{ module.hint }}</span>
+          </span>
+          <span class="nav__key" aria-hidden="true">{{ module.shortcut }}</span>
+        </a>
+      }
+    </nav>
+
+    <button
+      type="button"
+      class="side__toggle"
+      (click)="toggleSidebar()"
+      [attr.aria-pressed]="collapsed()"
+      aria-label="Alternar barra lateral (Ctrl+B)"
+    >
+      <span aria-hidden="true">{{ collapsed() ? '›' : '‹' }}</span>
+      <span class="side__toggle-text">Recolher</span>
+    </button>
+  </aside>
+
+  <div class="main">
+    <header class="top" #topHost>
+      <div class="top__identity">
+        <span class="top__title">SYLUX</span>
+        <span class="top__sep" aria-hidden="true">/</span>
+        <span class="top__scope">Administração</span>
+      </div>
+
+      <div class="top__status" role="group" aria-label="Estado dos serviços">
+        <span class="top__overall" [attr.data-state]="status.overall()">{{ overallLabel() }}</span>
+        @for (chip of services(); track chip.code) {
+          <span
+            class="chip"
+            [attr.data-state]="chip.status.state"
+            [attr.title]="chip.status.detail ?? serviceLabel(chip.status)"
+          >
+            <span class="chip__dot" aria-hidden="true"></span>
+            <span class="chip__key">{{ chip.key }}</span>
+            <span class="chip__value">{{ serviceLabel(chip.status) }}</span>
+            @if (chip.status.latencyMs !== null) {
+              <span class="chip__latency">{{ chip.status.latencyMs }}ms</span>
+            }
+          </span>
+        }
+        <span class="top__checked">
+          @if (status.checkedAt(); as checked) {
+            {{ checked }}
+          } @else {
+            sem verificação
+          }
+        </span>
+      </div>
+
+      <div class="top__actions">
+        <button
+          type="button"
+          class="action"
+          (click)="refreshStatus()"
+          [disabled]="status.checking()"
+        >
+          Atualizar
+        </button>
+        <span class="top__session" [attr.data-state]="auth.state()">{{ sessionLabel() }}</span>
+        <button type="button" class="action action--ghost" (click)="refreshSession()">Sessão</button>
+        <button type="button" class="action action--exit" (click)="logout()">Sair</button>
+      </div>
+    </header>
+
+    @if (unconfigured()) {
+      <div class="banner" role="status">
+        <span class="banner__mark" aria-hidden="true">!</span>
+        <span class="banner__text">
+          API não configurada. Nenhum dado real pode ser carregado enquanto a URL base não for
+          definida.
+        </span>
+        <a class="banner__link" routerLink="/hub/configuracoes">Configurar agora</a>
+      </div>
+    } @else {
+      <div class="banner banner--quiet" role="status">
+        <span class="banner__mark" aria-hidden="true">·</span>
+        <span class="banner__text">{{ baseUrl() }}</span>
+      </div>
+    }
+
+    <main class="outlet" #outletHost>
+      <router-outlet />
+    </main>
+  </div>
+
+  <hub-toasts />
+</div>

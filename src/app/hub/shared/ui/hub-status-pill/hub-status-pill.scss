@@ -1,0 +1,66 @@
+@use '../../../styles/mixins' as m;
+
+:host {
+  --tone: var(--p3);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: 5px 11px 5px 9px;
+  border-radius: var(--r-pill);
+  border: var(--hair) solid var(--line);
+  background: var(--surface-raise);
+  max-width: 100%;
+}
+
+:host([data-tone='ok']) {
+  --tone: var(--ok);
+}
+
+:host([data-tone='warn']) {
+  --tone: var(--warn);
+}
+
+:host([data-tone='hot']) {
+  --tone: var(--hot);
+}
+
+:host([data-tone='cold']) {
+  --tone: var(--cold);
+}
+
+.mark {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 10px;
+  height: 10px;
+  flex: none;
+}
+
+.mark__dot {
+  @include m.dot(7px, var(--tone));
+  position: relative;
+  z-index: 1;
+}
+
+.mark__halo {
+  position: absolute;
+  inset: 1.5px;
+  border-radius: var(--r-circle);
+  background: var(--tone);
+  opacity: 0;
+  transform-origin: center;
+}
+
+.text {
+  @include m.label(var(--fs-label), var(--tr-micro), var(--text-2));
+  @include m.truncate;
+}
+
+.latency {
+  @include m.mono(var(--fs-mono-sm), var(--text-3));
+  padding-left: var(--sp-1);
+  border-left: var(--hair) solid var(--line);
+  flex: none;
+}

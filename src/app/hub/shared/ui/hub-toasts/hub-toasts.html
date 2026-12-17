@@ -1,0 +1,25 @@
+@if (hasMany()) {
+  <button type="button" class="clear" (click)="clearAll()">Limpar tudo</button>
+}
+
+@for (item of items(); track item.id; let i = $index) {
+  <article class="toast" [attr.data-tone]="item.tone" #card>
+    <span class="toast__mark" aria-hidden="true"></span>
+
+    <div class="toast__text">
+      <p class="toast__title">{{ item.title }}</p>
+      @if (item.detail) {
+        <p class="toast__detail">{{ item.detail }}</p>
+      }
+    </div>
+
+    <button
+      type="button"
+      class="toast__close"
+      aria-label="Dispensar notificação"
+      (click)="dismiss(item, i)"
+    >
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" /></svg>
+    </button>
+  </article>
+}

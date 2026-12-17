@@ -1,0 +1,64 @@
+@switch (phase()) {
+  @case ('loading') {
+    <div class="block" role="status" [attr.aria-label]="loadingLabel()">
+      <hub-skeleton [rows]="skeletonRows()" height="1.1rem" />
+    </div>
+  }
+
+  @case ('error') {
+    <div class="block panel panel--error" role="alert">
+      <p class="panel__kicker">Falha</p>
+      <h3 class="panel__title">{{ errorTitle() }}</h3>
+      @if (errorMessage()) {
+        <p class="panel__text">{{ errorMessage() }}</p>
+      }
+      @if (details().length > 0) {
+        <ul class="panel__details">
+          @for (detail of details(); track detail.field + detail.message) {
+            <li>
+              @if (detail.field) {
+                <span class="panel__field">{{ detail.field }}</span>
+              }
+              <span>{{ detail.message }}</span>
+            </li>
+          }
+        </ul>
+      }
+      @if (correlationId()) {
+        <p class="panel__corr">
+          <span class="panel__corr-key">correlationId</span>
+          <span class="panel__corr-value">{{ correlationId() }}</span>
+        </p>
+      }
+      <div class="panel__actions">
+        <button hub-button variant="line" size="sm" type="button" (click)="emitRetry()">
+          Tentar de novo
+        </button>
+      </div>
+    </div>
+  }
+
+  @case ('unconfigured') {
+    <div class="block panel panel--unconfigured">
+      <p class="panel__kicker">Sem backend</p>
+      <h3 class="panel__title">A API da plataforma ainda não foi configurada</h3>
+      <p class="panel__text">
+        Nenhum endereço base foi definido para o serviço. Enquanto isso não acontecer, esta tela não
+        tem dado real para exibir e nada será inventado aqui.
+      </p>
+      <div class="panel__actions">
+        <a hub-button variant="solid" size="sm" routerLink="/hub/configuracoes">
+          Abrir configurações
+        </a>
+      </div>
+    </div>
+  }
+
+  @case ('empty') {
+    <hub-empty [title]="emptyTitle()" [detail]="emptyDetail()" />
+  }
+}
+
+@if (phase() === 'ready') {
+  <ng-content />
+}

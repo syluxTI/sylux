@@ -16,26 +16,46 @@ export class SeoService {
   private readonly injector = inject(Injector);
 
   private readonly pageKey = signal('hub');
+  private readonly platform = signal(false);
   private started = false;
 
   start(): void {
     if (this.started) return;
     this.started = true;
 
+    this.platform.set(this.inPlatform());
     this.pageKey.set(this.resolvePageKey());
     const sub = this.router.events
       .pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd))
-      .subscribe(() => this.pageKey.set(this.resolvePageKey()));
+      .subscribe(() => {
+        this.platform.set(this.inPlatform());
+        this.pageKey.set(this.resolvePageKey());
+      });
     this.destroyRef.onDestroy(() => sub.unsubscribe());
 
     effect(
       () => {
         const key = this.pageKey();
         const locale = this.i18n.locale();
-        this.render(key, locale);
+        if (this.platform()) this.renderPlatform();
+        else this.render(key, locale);
       },
       { injector: this.injector },
     );
+  }
+
+  private inPlatform(): boolean {
+    const url = this.router.url.split('?')[0].split('#')[0];
+    return url === '/hub' || url.startsWith('/hub/');
+  }
+
+  private renderPlatform(): void {
+    const head = document.head;
+    head.querySelectorAll('link[rel="alternate"][data-i18n]').forEach((el) => el.remove());
+    head.querySelectorAll('link[rel="canonical"][data-i18n]').forEach((el) => el.remove());
+    this.title.setTitle('SYLUX · Hub');
+    this.meta.updateTag({ name: 'robots', content: 'noindex, nofollow' });
+    this.meta.removeTag("property='og:locale:alternate'");
   }
 
   private resolvePageKey(): string {
@@ -50,6 +70,7 @@ export class SeoService {
   }
 
   private render(pageKey: string, locale: string): void {
+    this.meta.removeTag("name='robots'");
     const t = this.i18n.t;
     const brand = t('seo.brand');
     const pageTitle = t(`seo.${pageKey}.title`);

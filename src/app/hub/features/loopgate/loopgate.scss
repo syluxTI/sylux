@@ -1,0 +1,44 @@
+:host {
+  display: block;
+}
+
+.loopgate__head {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-block-end: 1.25rem;
+}
+
+.loopgate__eyebrow {
+  margin: 0;
+  font-family: var(--font-label, inherit);
+  font-size: var(--fs-label, 0.625rem);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--text-3, rgba(240, 238, 230, 0.3));
+}
+
+.loopgate__title {
+  margin: 0;
+  font-family: var(--font-flux, inherit);
+  font-size: var(--fs-h1, 2rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text, #f0eee6);
+}
+
+.loopgate__lead {
+  margin: 0;
+  max-width: 62ch;
+  font-size: var(--fs-lead, 0.9375rem);
+  line-height: 1.55;
+  color: var(--text-2, rgba(240, 238, 230, 0.62));
+}
+
+.loopgate__nav {
+  position: relative;
+}
+
+.loopgate__outlet {
+  padding-block-start: 1.5rem;
+}

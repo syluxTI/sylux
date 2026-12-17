@@ -39,8 +39,12 @@ jobs:
         run: |
           OUT=dist/sylux/browser
           if [ ! -d "$OUT" ]; then OUT=dist/sylux; fi
-          for rota in orbit paper flux grid echo horsepass aquiles; do
+          for rota in orbit paper flux grid echo horsepass aquiles hub; do
             cp "$OUT/index.html" "$OUT/$rota.html"
+          done
+          mkdir -p "$OUT/hub"
+          for modulo in entrar dashboard aquiles loopgate horsepass auditoria integracoes configuracoes seguranca; do
+            cp "$OUT/index.html" "$OUT/hub/$modulo.html"
           done
           cp "$OUT/index.html" "$OUT/404.html"
           echo "OUT=$OUT" >> "$GITHUB_ENV"

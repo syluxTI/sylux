@@ -18,7 +18,7 @@ describe('App', () => {
     expect((fixture.nativeElement as HTMLElement).querySelector('router-outlet')).toBeTruthy();
   });
 
-  it('registra as oito páginas e o fallback', () => {
+  it('registra as oito páginas, a plataforma e o fallback', () => {
     expect(routes.map((r) => r.path)).toEqual([
       '',
       'orbit',
@@ -28,13 +28,22 @@ describe('App', () => {
       'echo',
       'horsepass',
       'aquiles',
+      'hub',
       '**',
     ]);
     expect(routes.filter((r) => r.loadComponent).length).toBe(9);
   });
 
-  it('declara a chave de SEO de cada rota', () => {
+  it('carrega a plataforma em /hub por lazy loading', () => {
+    const hub = routes.find((r) => r.path === 'hub');
+    expect(hub).toBeTruthy();
+    expect(typeof hub?.loadChildren).toBe('function');
+    expect(hub?.loadComponent).toBeUndefined();
+  });
+
+  it('declara a chave de SEO de cada página da vitrine', () => {
     for (const route of routes) {
+      if (!route.loadComponent) continue;
       expect(typeof route.data?.['seoKey']).toBe('string');
     }
   });

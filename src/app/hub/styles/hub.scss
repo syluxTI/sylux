@@ -1,0 +1,147 @@
+@use 'tokens';
+@use 'mixins' as m;
+@use 'reset';
+@use 'controls';
+
+.hub {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+.hub__ambient {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-base);
+  pointer-events: none;
+  opacity: var(--ambient);
+  transition: opacity var(--d-page) var(--ease);
+}
+
+.hub__frame {
+  position: relative;
+  z-index: var(--z-sticky);
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+}
+
+.hub__main {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.hub__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  @include m.scrollbar;
+}
+
+.hub__viewport {
+  width: 100%;
+  max-width: 1560px;
+  margin: 0 auto;
+  padding: var(--sp-6) var(--gutter) var(--sp-9);
+}
+
+.hub-eyebrow {
+  @include m.label;
+}
+
+.hub-mono {
+  @include m.mono;
+}
+
+.hub-h1 {
+  @include m.display(var(--fs-h1), var(--fw-thin), var(--tr-h1), var(--lh-h1));
+}
+
+.hub-h2 {
+  @include m.display(var(--fs-h2), var(--fw-light), var(--tr-h2), var(--lh-h2));
+}
+
+.hub-h3 {
+  @include m.display(var(--fs-h3), var(--fw-light), var(--tr-h3), var(--lh-h3));
+}
+
+.hub-lead {
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
+  color: var(--text-2);
+  max-width: 52ch;
+}
+
+.hub-body {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text-2);
+  max-width: 64ch;
+}
+
+.hub-micro {
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.hub-rule {
+  @include m.hairline;
+}
+
+.hub-panel {
+  @include m.panel;
+}
+
+.hub-grid {
+  display: grid;
+  gap: var(--gap-grid);
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.hub-grid--2 {
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+}
+
+.hub-grid--4 {
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.hub-row {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.hub-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.hub-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.hub-none {
+  @include m.mono(var(--fs-mono), var(--text-3));
+}

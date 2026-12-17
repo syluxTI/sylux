@@ -1,0 +1,187 @@
+<hub-page
+  eyebrow="Plataforma"
+  title="Visão geral"
+  subtitle="Infraestrutura, produtos, indicadores e auditoria do ecossistema Sylux."
+>
+  <ng-container hub-page-actions>
+    <button
+      hub-button
+      type="button"
+      variant="line"
+      size="sm"
+      [loading]="checking()"
+      (click)="recheck()"
+    >
+      Reverificar
+    </button>
+    <button hub-button type="button" variant="ghost" size="sm" (click)="reloadAll()">
+      Recarregar painel
+    </button>
+  </ng-container>
+
+  <div class="dash" #root>
+    @defer (on idle) {
+      <hub-ambient-layer
+        class="dash__ambient"
+        [activity]="activityLevel()"
+        [dormant]="ambientDormant()"
+      />
+    }
+
+    @if (!configured()) {
+      <div class="dash__notice" data-hub-block>
+        <hub-card
+          title="Plataforma não configurada"
+          subtitle="Nenhuma URL base de API registrada neste navegador."
+        >
+          <ng-container hub-card-actions>
+            <a hub-button variant="solid" size="sm" routerLink="/hub/configuracoes">
+              Configurar API
+            </a>
+          </ng-container>
+          <p class="dash__notice-text">
+            Sem a API da plataforma não existe indicador, resumo de produto nem evento de auditoria
+            para ler. Nada nesta tela é preenchido com dado de exemplo: registre a URL base em
+            configurações e o painel passa a refletir o estado real do backend.
+          </p>
+        </hub-card>
+      </div>
+    }
+
+    <section class="dash__block" data-hub-block aria-labelledby="dash-infra-title">
+      <hub-card [subtitle]="infraSubtitle()" title="Saúde da infraestrutura">
+        <ng-container hub-card-actions>
+          <button
+            hub-button
+            type="button"
+            variant="line"
+            size="sm"
+            [loading]="checking()"
+            (click)="recheck()"
+          >
+            Reverificar
+          </button>
+        </ng-container>
+
+        <h2 class="dash__sr" id="dash-infra-title">Saúde da infraestrutura</h2>
+
+        <div class="dash__overall">
+          <hub-status-pill [state]="status.overall()" [label]="overallLabel()" />
+        </div>
+
+        <div class="dash__pills">
+          @for (service of services(); track service.key) {
+            <div class="dash__pill" #pill>
+              <hub-status-pill
+                [state]="service.status.state"
+                [label]="service.label"
+                [detail]="service.status.detail ?? ''"
+                [latencyMs]="service.status.latencyMs"
+              />
+              <span class="dash__pill-stamp">
+                {{ stateLabel(service.status.state) }} · verificado
+                {{ service.status.checkedAt | hubRelative }}
+              </span>
+            </div>
+          }
+        </div>
+      </hub-card>
+    </section>
+
+    <section class="dash__block" data-hub-reveal aria-labelledby="dash-products-title">
+      <header class="dash__head">
+        <h2 class="dash__title" id="dash-products-title">Os três produtos</h2>
+        <p class="dash__lead">Resumo de cada produto, lido do seu próprio endpoint.</p>
+      </header>
+
+      <div class="dash__products">
+        @for (card of products; track card.descriptor.key) {
+          <hub-product-summary-card
+            [product]="card.descriptor"
+            [state]="card.resource.state()"
+            [error]="card.resource.error()"
+            [summary]="card.resource.data()"
+            (retry)="card.resource.reload()"
+          />
+        }
+      </div>
+    </section>
+
+    <section class="dash__block" data-hub-reveal aria-labelledby="dash-metrics-title">
+      <header class="dash__head">
+        <h2 class="dash__title" id="dash-metrics-title">Indicadores do ecossistema</h2>
+        <p class="dash__lead">Gerado {{ overview.data()?.generatedAt | hubRelative }}</p>
+      </header>
+
+      <hub-state
+        label="Indicadores do ecossistema"
+        emptyTitle="Sem indicadores"
+        emptyDetail="O backend respondeu sem nenhum indicador para o período."
+        [state]="overview.state()"
+        [error]="overview.error()"
+        [empty]="overviewEmpty()"
+        [skeletonRows]="4"
+        (retry)="overview.reload()"
+      >
+        <div class="dash__metrics">
+          @for (indicator of indicators(); track indicator.key) {
+            <hub-metric
+              [label]="indicator.label"
+              [value]="indicator.value"
+              [unit]="indicator.unit"
+              [hint]="indicator.hint"
+              [decimals]="indicator.decimals"
+              [state]="overview.state()"
+            />
+          }
+        </div>
+      </hub-state>
+    </section>
+
+    <section class="dash__block" data-hub-reveal aria-labelledby="dash-audit-title">
+      <hub-card [subtitle]="auditSubtitle()" [flush]="true" title="Atividade recente de auditoria">
+        <ng-container hub-card-actions>
+          <a hub-button variant="ghost" size="sm" routerLink="/hub/auditoria">Ver auditoria</a>
+        </ng-container>
+
+        <h2 class="dash__sr" id="dash-audit-title">Atividade recente de auditoria</h2>
+
+        <hub-state
+          label="Atividade recente de auditoria"
+          emptyTitle="Nenhum evento"
+          emptyDetail="Nenhum evento de auditoria foi registrado até agora."
+          [state]="audit.state()"
+          [error]="audit.error()"
+          [empty]="auditEmpty()"
+          [skeletonRows]="5"
+          (retry)="audit.reload()"
+        >
+          <hub-table [dense]="true">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Produto</th>
+                  <th scope="col">Evento</th>
+                  <th scope="col">Entidade</th>
+                  <th scope="col">Responsável</th>
+                  <th scope="col">Quando</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (event of auditItems(); track eventKey(event, $index)) {
+                  <tr>
+                    <td>{{ eventProduct(event) }}</td>
+                    <td class="dash__cell-mono">{{ text(event.eventType) }}</td>
+                    <td class="dash__cell-mono">{{ entityText(event) }}</td>
+                    <td>{{ text(event.actor) }}</td>
+                    <td class="dash__cell-mono">{{ event.occurredAt | hubRelative }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </hub-table>
+        </hub-state>
+      </hub-card>
+    </section>
+  </div>
+</hub-page>

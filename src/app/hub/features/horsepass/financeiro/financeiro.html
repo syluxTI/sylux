@@ -1,0 +1,218 @@
+<hub-page
+  eyebrow="HorsePass"
+  title="Financeiro"
+  subtitle="Transações registradas no caixa e a conferência do administrador, apuradas pela API."
+>
+  <ng-container hub-page-actions>
+    <button hub-button variant="line" size="sm" type="button" (click)="res.reload()">
+      Atualizar
+    </button>
+  </ng-container>
+
+  <hub-toolbar>
+    <ng-container hub-toolbar-start>
+      <hub-field
+        label="Buscar"
+        hint="Cliente, número do pedido ou ID da transação"
+        for="hp-fin-busca"
+      >
+        <input
+          hubInput
+          #busca
+          id="hp-fin-busca"
+          type="search"
+          autocomplete="off"
+          placeholder="Cliente, pedido ou transação"
+          [value]="searchInput()"
+          (input)="searchInput.set(busca.value)"
+        />
+      </hub-field>
+
+      <hub-field label="Período" for="hp-fin-periodo">
+        <select
+          hubSelect
+          #filtroPeriodo
+          id="hp-fin-periodo"
+          [value]="current().period"
+          (change)="onPeriod(filtroPeriodo.value)"
+        >
+          @for (period of periods; track period) {
+            <option [value]="period">{{ periodLabels[period] }}</option>
+          }
+        </select>
+      </hub-field>
+
+      <hub-field label="Situação" for="hp-fin-situacao">
+        <select
+          hubSelect
+          #filtroSituacao
+          id="hp-fin-situacao"
+          [value]="current().reconciliation ?? ''"
+          (change)="onReconciliation(filtroSituacao.value)"
+        >
+          <option value="">Todas</option>
+          @for (status of reconciliationOptions; track status) {
+            <option [value]="status">{{ reconciliationLabels[status] }}</option>
+          }
+        </select>
+      </hub-field>
+
+      <hub-field label="Forma" for="hp-fin-forma">
+        <select
+          hubSelect
+          #filtroForma
+          id="hp-fin-forma"
+          [value]="current().method ?? ''"
+          (change)="onMethod(filtroForma.value)"
+        >
+          <option value="">Todas</option>
+          @for (method of methodOptions; track method) {
+            <option [value]="method">{{ methodLabels[method] }}</option>
+          }
+        </select>
+      </hub-field>
+    </ng-container>
+
+    <ng-container hub-toolbar-end>
+      <button hub-button variant="ghost" size="sm" type="button" (click)="clear()">Limpar</button>
+    </ng-container>
+  </hub-toolbar>
+
+  <hub-state
+    label="as transações do HorsePass"
+    [state]="res.state()"
+    [error]="res.error()"
+    [empty]="vazio()"
+    [skeletonRows]="8"
+    emptyTitle="Nenhuma transação no recorte"
+    emptyDetail="A API do HorsePass não retornou transações para o período, a situação e a forma escolhidos."
+    (retry)="res.reload()"
+  >
+    @if (pagina(); as lista) {
+      <div class="hp-stack">
+        <hub-card
+          data-hp-reveal
+          title="Totais apurados pelo backend"
+          subtitle="Nenhum valor desta tela é somado no navegador nem lido de cache."
+        >
+          @if (totaisDisponiveis()) {
+            <section class="hp-metrics hp-metrics--money" aria-label="Totais financeiros">
+              <hub-metric label="Recebido no recorte" [value]="totalAmount()" />
+              <hub-metric
+                label="Fechado e não quitado"
+                hint="Saldo em aberto dos pedidos"
+                [value]="pendingAmount()"
+              />
+              <hub-metric
+                label="Saldo a receber"
+                hint="Parcelas de vendas com entrada confirmada"
+                [value]="receivableAmount()"
+              />
+              <hub-metric label="Estornado" [value]="refundedAmount()" />
+            </section>
+
+            <section class="hp-metrics" aria-label="Conferência">
+              <hub-metric label="Registrados" [value]="totals()?.registeredCount ?? null" />
+              <hub-metric label="Conferidos" [value]="totals()?.checkedCount ?? null" />
+              <hub-metric label="Divergentes" [value]="totals()?.divergentCount ?? null" />
+              <hub-metric
+                label="Pedidos com saldo"
+                [value]="totals()?.balanceReceivableOrders ?? null"
+              />
+            </section>
+          } @else {
+            <p class="hp-unavailable-block">
+              A API não devolveu os totais deste recorte. Os valores totais ficam indisponíveis até o
+              backend confirmá-los — esta tela nunca soma a página parcial para estimar um total.
+            </p>
+          }
+
+          <ng-container hub-card-footer>
+            <p class="hp-note">
+              Esta tela é somente leitura. Conferir, aprovar ou estornar uma transação é operação de
+              escrita e exige confirmação explícita no HorsePass, com o resultado confirmado pelo
+              backend antes de ser apresentado como concluído.
+            </p>
+          </ng-container>
+        </hub-card>
+
+        <hub-card data-hp-reveal title="Transações" [flush]="true">
+          <hub-table [sticky]="true">
+            <table>
+              <caption class="sr">Transações do HorsePass</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Pedido</th>
+                  <th scope="col">Cliente</th>
+                  <th scope="col">Forma</th>
+                  <th scope="col" class="is-amount">Valor</th>
+                  <th scope="col">Situação</th>
+                  <th scope="col">Registrado por</th>
+                  <th scope="col">Transação</th>
+                  <th scope="col">Quando</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (transacao of lista.items; track transacao.id) {
+                  <tr data-hp-row [attr.data-rejected]="transacao.rejectedAt ? '' : null">
+                    <td class="is-key">
+                      <span class="hp-mono">#{{ transacao.orderNumber }}</span>
+                      <span class="hp-sub">{{ orderStatusLabels[transacao.orderStatus] }}</span>
+                    </td>
+                    <td>
+                      {{ transacao.customerName }}
+                      <span class="hp-sub">
+                        {{ transacao.sellerDisplayName ?? 'Venda sem credenciamento' }}
+                      </span>
+                    </td>
+                    <td>
+                      {{ methodLabels[transacao.method] }}
+                      @if (transacao.installments > 1) {
+                        <span class="hp-sub hp-mono">{{ transacao.installments }}x</span>
+                      }
+                      @if (transacao.acquirer) {
+                        <span class="hp-sub">{{ transacao.acquirer }}</span>
+                      }
+                    </td>
+                    <td class="is-amount">
+                      {{ transacao.amountCents | hpCents }}
+                      @if (transacao.rejectedAt) {
+                        <span class="hp-sub hp-sub--hot">recusado na aprovação</span>
+                      }
+                    </td>
+                    <td>
+                      <span class="hp-chip" [attr.data-reconciliation]="transacao.reconciliation">
+                        {{ reconciliationLabels[transacao.reconciliation] }}
+                      </span>
+                      @if (transacao.reconciliationNote) {
+                        <span class="hp-sub">{{ transacao.reconciliationNote }}</span>
+                      }
+                    </td>
+                    <td>
+                      {{ transacao.registeredByName }}
+                      @if (transacao.reconciledByName) {
+                        <span class="hp-sub">
+                          conferido por {{ transacao.reconciledByName }}
+                        </span>
+                      }
+                    </td>
+                    <td class="hp-mono">{{ transacao.transactionId ?? '—' }}</td>
+                    <td class="hp-mono">{{ transacao.createdAt | hubDateTime: true }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </hub-table>
+        </hub-card>
+
+        <hub-pagination
+          [page]="lista.page"
+          [pageSize]="lista.pageSize"
+          [total]="lista.total"
+          (pageChange)="onPage($event)"
+          (pageSizeChange)="onPageSize($event)"
+        />
+      </div>
+    }
+  </hub-state>
+</hub-page>

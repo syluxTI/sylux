@@ -1,0 +1,50 @@
+@use '../../../styles/mixins' as m;
+@use '../hp-mixins' as hp;
+
+:host {
+  display: block;
+}
+
+@include hp.base;
+@include hp.table;
+
+.hp-beacon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.hp-beacon__dot {
+  @include m.dot(8px, var(--text-3));
+}
+
+.hp-beacon[data-active] .hp-beacon__dot {
+  background: var(--ok);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 20%, transparent);
+}
+
+.hp-beacon__text {
+  @include m.label(var(--fs-label), var(--tr-micro), var(--text-2));
+}
+
+.hp-sub {
+  display: block;
+  margin-top: var(--sp-1);
+  font-size: var(--fs-micro);
+  color: var(--text-3);
+}
+
+.hp-chip[data-outcome='APPROVED'] {
+  border-color: color-mix(in srgb, var(--ok) 50%, transparent);
+  color: var(--ok);
+}
+
+.hp-chip[data-outcome='DUPLICATE'] {
+  border-color: color-mix(in srgb, var(--warn) 50%, transparent);
+  color: var(--warn);
+}
+
+.hp-chip[data-outcome='REVOKED'] {
+  border-color: color-mix(in srgb, var(--hot) 50%, transparent);
+  color: var(--hot);
+}

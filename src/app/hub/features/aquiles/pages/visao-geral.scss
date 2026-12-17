@@ -1,0 +1,145 @@
+@use '../../../styles/mixins' as *;
+
+:host {
+  display: block;
+}
+
+.vg {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.vg__stamp {
+  @include mono(var(--fs-mono-sm), var(--text-3));
+  @include truncate();
+
+  max-width: 30ch;
+}
+
+.vg__metrics {
+  display: grid;
+  gap: var(--gap-grid);
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+}
+
+.vg__grid {
+  display: grid;
+  gap: var(--gap-grid);
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+
+  @media (max-width: 899.98px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.vg__facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  margin: 0;
+}
+
+.vg__fact {
+  display: grid;
+  grid-template-columns: minmax(0, 13ch) minmax(0, 1fr);
+  gap: var(--sp-3);
+  align-items: baseline;
+
+  dt {
+    @include label(var(--fs-label), var(--tr-micro));
+
+    margin: 0;
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--fs-sm);
+    line-height: var(--lh-body);
+    color: var(--text);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--sp-2);
+  }
+}
+
+.vg__mono {
+  @include mono(var(--fs-mono), var(--text));
+}
+
+.vg__rel {
+  @include mono(var(--fs-mono-sm), var(--text-3));
+}
+
+.vg__total {
+  @include mono(clamp(2rem, 5vw, 3rem), var(--text));
+
+  margin: 0;
+  font-weight: var(--fw-light);
+  letter-spacing: var(--tr-tight);
+}
+
+.vg__total-label {
+  @include label();
+
+  margin: var(--sp-1) 0 0;
+}
+
+.vg__none {
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-2);
+}
+
+.vg__feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.vg__event {
+  display: grid;
+  grid-template-columns: minmax(0, 16ch) minmax(0, 1fr) minmax(0, 18ch) minmax(0, 12ch);
+  gap: var(--sp-3);
+  align-items: baseline;
+  padding: var(--sp-3) 0;
+
+  & + & {
+    border-top: var(--hair) solid var(--line);
+  }
+
+  @media (max-width: 899.98px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-1);
+  }
+}
+
+.vg__event-actor {
+  @include label(var(--fs-label), var(--tr-micro));
+  @include truncate();
+}
+
+.vg__event-summary {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text);
+}
+
+.vg__event-action {
+  @include mono(var(--fs-mono-sm), var(--text-3));
+  @include truncate();
+}
+
+.vg__event-time {
+  @include mono(var(--fs-mono-sm), var(--text-3));
+
+  text-align: right;
+
+  @media (max-width: 899.98px) {
+    text-align: left;
+  }
+}

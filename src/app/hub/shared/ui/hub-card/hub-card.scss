@@ -1,0 +1,89 @@
+@use '../../../styles/mixins' as m;
+
+:host {
+  --card-pad: var(--pad-card);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border-radius: var(--r);
+  border: var(--hair) solid var(--line);
+  background: var(--surface-glass);
+  box-shadow: var(--shadow-raise);
+}
+
+:host(.is-dense) {
+  --card-pad: var(--pad-card-dense);
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding: var(--card-pad) var(--card-pad) 0;
+}
+
+.head__text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.head__title {
+  @include m.display(var(--fs-h3), var(--fw-light), var(--tr-h3), var(--lh-h3));
+  color: var(--text);
+}
+
+.head__subtitle {
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+  color: var(--text-3);
+  max-width: 56ch;
+}
+
+.head__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex: none;
+}
+
+.head__actions:not(:has(*)) {
+  display: none;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+  padding: var(--card-pad);
+}
+
+.head + .body {
+  padding-top: var(--sp-4);
+}
+
+:host(.is-flush) .body {
+  padding: 0;
+}
+
+:host(.is-flush) .head + .body {
+  padding-top: var(--sp-4);
+}
+
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-3) var(--card-pad);
+  border-top: var(--hair) solid var(--line);
+}
+
+.foot:not(:has(*)) {
+  display: none;
+}

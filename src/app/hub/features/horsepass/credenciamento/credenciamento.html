@@ -1,0 +1,216 @@
+<hub-page
+  eyebrow="HorsePass"
+  title="Credenciamento"
+  subtitle="Estado real da porta: presença, leituras, ocorrências e fila de etiquetas."
+>
+  <ng-container hub-page-actions>
+    <button hub-button variant="line" size="sm" type="button" (click)="res.reload()">
+      Atualizar
+    </button>
+  </ng-container>
+
+  <hub-toolbar>
+    <ng-container hub-toolbar-start>
+      <hub-status-pill
+        [state]="integration().state"
+        [detail]="integration().detail ?? ''"
+        [latencyMs]="integration().latencyMs"
+        label="Integração HorsePass"
+      />
+      <span class="hp-beacon" [attr.data-active]="emAndamento() ? '' : null">
+        <span class="hp-beacon__dot" #beacon aria-hidden="true"></span>
+        <span class="hp-beacon__text">
+          @if (emAndamento()) {
+            Validação em andamento
+          } @else {
+            Porta parada
+          }
+        </span>
+      </span>
+    </ng-container>
+    <ng-container hub-toolbar-end>
+      @if (dados()?.eventDay; as dia) {
+        <span class="hp-stamp">Dia do evento {{ dia }}</span>
+      }
+      @if (dados()?.generatedAt; as generatedAt) {
+        <span class="hp-stamp">Apurado em {{ generatedAt | hubDateTime: true }}</span>
+      }
+    </ng-container>
+  </hub-toolbar>
+
+  <hub-state
+    label="o credenciamento do HorsePass"
+    [state]="res.state()"
+    [error]="res.error()"
+    [empty]="vazio()"
+    [skeletonRows]="5"
+    emptyTitle="Credenciamento sem movimento"
+    emptyDetail="A API do HorsePass não retornou presença, leitura ou ocorrência para este dia de evento."
+    (retry)="res.reload()"
+  >
+    @if (dados(); as info) {
+      <div class="hp-stack">
+        <section class="hp-metrics" data-hp-reveal aria-label="Presença">
+          <hub-metric
+            label="Presentes hoje"
+            hint="Check-in aprovado no dia do evento"
+            [value]="info.presentToday"
+          />
+          <hub-metric label="Público esperado" [value]="info.expected" />
+          <hub-metric
+            label="Etiquetas na fila"
+            hint="Aguardando uma estação"
+            [value]="info.printQueue?.pending ?? null"
+          />
+          <hub-metric
+            label="Etiquetas imprimindo"
+            [value]="info.printQueue?.printing ?? null"
+          />
+          <hub-metric
+            label="Etiquetas com falha"
+            [value]="info.printQueue?.failed ?? null"
+          />
+          <hub-metric
+            label="Estações on-line"
+            [value]="info.printQueue?.stationsOnline ?? null"
+          />
+        </section>
+
+        @if (info.byCredentialer.length > 0) {
+          <hub-card data-hp-reveal title="Check-ins por credenciador" [flush]="true">
+            <hub-table [dense]="true">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Credenciador</th>
+                    <th scope="col" class="is-amount">Check-ins</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (pessoa of info.byCredentialer; track pessoa.userId) {
+                    <tr data-hp-row>
+                      <td class="is-key">{{ pessoa.displayName }}</td>
+                      <td class="is-amount">{{ pessoa.count }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </hub-table>
+          </hub-card>
+        }
+
+        @if (info.byEntryPoint.length > 0) {
+          <hub-card data-hp-reveal title="Check-ins por ponto de entrada" [flush]="true">
+            <hub-table [dense]="true">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Ponto de entrada</th>
+                    <th scope="col" class="is-amount">Check-ins</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (ponto of info.byEntryPoint; track ponto.entryPoint) {
+                    <tr data-hp-row>
+                      <td class="is-key">{{ ponto.entryPoint ?? 'Não informado' }}</td>
+                      <td class="is-amount">{{ ponto.count }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </hub-table>
+          </hub-card>
+        }
+
+        @if (info.byMethod.length > 0) {
+          <hub-card data-hp-reveal title="Leituras por método" [flush]="true">
+            <hub-table [dense]="true">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Método</th>
+                    <th scope="col" class="is-amount">Leituras</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (entrada of info.byMethod; track entrada.method) {
+                    <tr data-hp-row>
+                      <td class="is-key">{{ methodLabels[entrada.method] }}</td>
+                      <td class="is-amount">{{ entrada.count }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </hub-table>
+          </hub-card>
+        }
+
+        @if (info.incidents.length > 0) {
+          <hub-card data-hp-reveal title="Ocorrências da porta" [flush]="true">
+            <hub-table [dense]="true">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Ocorrência</th>
+                    <th scope="col" class="is-amount">Registros</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (ocorrencia of info.incidents; track ocorrencia.kind) {
+                    <tr data-hp-row>
+                      <td class="is-key">{{ incidentLabels[ocorrencia.kind] }}</td>
+                      <td class="is-amount">{{ ocorrencia.count }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </hub-table>
+          </hub-card>
+        }
+
+        @if (info.recent.length > 0) {
+          <hub-card
+            data-hp-reveal
+            title="Últimas validações"
+            subtitle="Registros imutáveis devolvidos pela API."
+            [flush]="true"
+          >
+            <hub-table [dense]="true" [sticky]="true">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Participante</th>
+                    <th scope="col">Resultado</th>
+                    <th scope="col">Método</th>
+                    <th scope="col">Portão</th>
+                    <th scope="col">Credenciador</th>
+                    <th scope="col">Quando</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (registro of info.recent; track registro.id) {
+                    <tr data-hp-row>
+                      <td class="is-key">
+                        {{ registro.customerName }}
+                        <span class="hp-sub hp-mono">{{ registro.customerDocumentMasked }}</span>
+                      </td>
+                      <td>
+                        <span class="hp-chip" [attr.data-outcome]="registro.outcome">
+                          {{ outcomeLabels[registro.outcome] }}
+                        </span>
+                      </td>
+                      <td>{{ methodLabels[registro.method] }}</td>
+                      <td>{{ registro.entryPoint ?? '—' }}</td>
+                      <td>{{ registro.validatedByName }}</td>
+                      <td class="hp-mono">{{ registro.createdAt | hubRelative }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </hub-table>
+          </hub-card>
+        }
+      </div>
+    }
+  </hub-state>
+</hub-page>

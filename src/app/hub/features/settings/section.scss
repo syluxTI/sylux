@@ -1,0 +1,92 @@
+@use '../../styles/mixins' as m;
+
+:host {
+  display: block;
+}
+
+.sform {
+  display: grid;
+  gap: var(--gap-grid);
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  align-items: start;
+}
+
+.sform__group {
+  display: block;
+  min-width: 0;
+}
+
+.sform__wide {
+  grid-column: 1 / -1;
+}
+
+.sform__fields {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.sform__route,
+.sform__saved,
+.sform__stamp {
+  @include m.mono(var(--fs-mono-sm), var(--text-3));
+}
+
+.sform__absent {
+  @include m.panel-flat(var(--r-md));
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: var(--sp-3) var(--sp-4);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-2);
+  border-color: color-mix(in srgb, var(--warn) 42%, transparent);
+}
+
+.sform__note {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-3);
+  max-width: 76ch;
+}
+
+.sform__hint {
+  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-3);
+}
+
+.sform__rules {
+  list-style: none;
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.sform__rule {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-bottom: var(--sp-2);
+  border-bottom: var(--hair) solid var(--line);
+
+  &:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+  }
+}
+
+.sform__rule-route {
+  @include m.mono(var(--fs-mono), var(--text));
+  overflow-wrap: anywhere;
+}
+
+.sform__rule-value {
+  @include m.mono(var(--fs-mono-sm), var(--text-2));
+  white-space: nowrap;
+}

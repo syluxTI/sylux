@@ -1,0 +1,134 @@
+@use '../../styles/mixins' as *;
+
+:host {
+  display: block;
+}
+
+.dash {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-section);
+  min-width: 0;
+}
+
+.dash__ambient {
+  position: absolute;
+  inset: -16px -8px auto -8px;
+  height: clamp(220px, 38vh, 420px);
+}
+
+.dash__block {
+  position: relative;
+  z-index: var(--z-sticky);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+
+.dash__notice {
+  position: relative;
+  z-index: var(--z-sticky);
+}
+
+.dash__notice-text {
+  margin: 0;
+  max-width: 68ch;
+  font-family: var(--font-ui);
+  font-size: var(--fs-body);
+  font-weight: var(--fw-light);
+  line-height: var(--lh-body);
+  color: var(--text-2);
+}
+
+.dash__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-5);
+  min-width: 0;
+}
+
+.dash__title {
+  @include display(var(--fs-h2), var(--fw-thin), var(--tr-h2), var(--lh-h2));
+
+  margin: 0;
+  color: var(--text);
+}
+
+.dash__lead {
+  @include mono(var(--fs-mono-sm), var(--text-3), 400);
+
+  margin: 0;
+}
+
+.dash__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.dash__overall {
+  display: flex;
+  padding-bottom: var(--sp-4);
+  margin-bottom: var(--sp-4);
+  border-bottom: var(--hair) solid var(--line);
+}
+
+.dash__pills {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--sp-4);
+}
+
+.dash__pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.dash__pill-stamp {
+  @include mono(var(--fs-mono-sm), var(--text-3), 400);
+  @include truncate(1);
+
+  max-width: 100%;
+}
+
+.dash__products {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--gap-grid);
+
+  @include up(900px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.dash__metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--gap-grid);
+}
+
+.dash__cell-mono {
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-2);
+}
+
+@include reduced-motion {
+  .dash__ambient {
+    display: none;
+  }
+}

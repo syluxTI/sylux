@@ -1,6 +1,13 @@
 app-root,
-app-root > *:not(sylux-language-switcher) {
+app-root > *:not(sylux-language-switcher, hub-shell, hub-login) {
   display: contents;
+}
+
+body:has(hub-shell),
+body:has(hub-login) {
+  margin: 0;
+  background: #070708;
+  color: #f0eee6;
 }
 
 html {

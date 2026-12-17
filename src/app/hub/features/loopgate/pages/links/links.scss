@@ -1,0 +1,124 @@
+:host {
+  display: block;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-mono-sm, 0.6875rem);
+  color: var(--text-2, rgba(240, 238, 230, 0.62));
+}
+
+.lk__filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.lk__filterLabel {
+  font-family: var(--font-label, inherit);
+  font-size: var(--fs-label, 0.625rem);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-3, rgba(240, 238, 230, 0.3));
+}
+
+.lk__count {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-mono-sm, 0.6875rem);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3, rgba(240, 238, 230, 0.3));
+}
+
+.lk__sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--text, #f0eee6);
+  }
+}
+
+.lk__arrow {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-mono-sm, 0.6875rem);
+  color: var(--text-2, rgba(240, 238, 230, 0.62));
+}
+
+.lk__slug {
+  display: block;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-mono, 0.75rem);
+  color: var(--text, #f0eee6);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+.lk__name {
+  display: block;
+  margin-block-start: 0.15rem;
+  font-size: var(--fs-sm, 0.8125rem);
+  font-weight: 400;
+  color: var(--text-2, rgba(240, 238, 230, 0.62));
+}
+
+.lk__platform {
+  display: block;
+  font-family: var(--font-label, inherit);
+  font-size: var(--fs-label, 0.625rem);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-3, rgba(240, 238, 230, 0.3));
+}
+
+.lk__title {
+  display: block;
+  margin-block-start: 0.15rem;
+  font-size: var(--fs-sm, 0.8125rem);
+  color: var(--text, #f0eee6);
+}
+
+.lk__url {
+  max-width: 22rem;
+}
+
+.lk__url .mono {
+  display: block;
+  word-break: break-all;
+}
+
+.lk__copy {
+  display: inline-flex;
+  margin-block-start: 0.35rem;
+}
+
+.num {
+  text-align: right;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-mono, 0.75rem);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

@@ -1,0 +1,23 @@
+<p class="label">{{ label() }}</p>
+
+@if (state() === 'loading') {
+  <hub-skeleton [rows]="1" height="1.75rem" width="64%" />
+} @else {
+  <p class="value">
+    <span class="value__figure" #figure></span>
+    @if (unit() && hasValue()) {
+      <span class="value__unit">{{ unit() }}</span>
+    }
+  </p>
+}
+
+@if (trendText()) {
+  <p class="trend" [attr.data-trend]="trendTone()">
+    <span class="trend__arrow" aria-hidden="true"></span>
+    <span class="trend__value">{{ trendText() }}</span>
+  </p>
+}
+
+@if (hint()) {
+  <p class="hint">{{ hint() }}</p>
+}

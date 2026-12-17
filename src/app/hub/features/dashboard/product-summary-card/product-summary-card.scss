@@ -1,0 +1,74 @@
+@use '../../../styles/mixins' as *;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.pcard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  min-width: 0;
+}
+
+.pcard__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+  min-width: 0;
+}
+
+.pcard__figure {
+  @include mono(clamp(1.75rem, 3vw, 2.375rem), var(--text), 300);
+
+  letter-spacing: var(--tr-tight);
+  line-height: 1;
+  min-height: 1em;
+  font-variant-numeric: tabular-nums;
+}
+
+.pcard__figure-label {
+  @include label(var(--fs-label), var(--tr-label), var(--text-3));
+  @include truncate(2);
+}
+
+.pcard__metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(118px, 1fr));
+  gap: var(--sp-3);
+  margin: 0;
+  padding-top: var(--sp-4);
+  border-top: var(--hair) solid var(--line);
+}
+
+.pcard__metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+
+  dt {
+    @include label(var(--fs-label), var(--tr-micro), var(--text-3));
+    @include truncate(1);
+  }
+
+  dd {
+    @include mono(var(--fs-mono-lg), var(--text-2), 400);
+
+    margin: 0;
+  }
+}
+
+.pcard__stamps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-4);
+  margin: 0;
+  padding-top: var(--sp-3);
+  border-top: var(--hair) solid var(--line);
+}
+
+.pcard__stamp {
+  @include mono(var(--fs-mono-sm), var(--text-3), 400);
+}

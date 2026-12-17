@@ -1,0 +1,93 @@
+@use '../../../styles/mixins' as m;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.sessions__tally {
+  @include m.mono(var(--fs-mono), var(--text-2));
+}
+
+.sessions__note,
+.sessions__hold {
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.sessions__caption {
+  caption-side: top;
+  padding: 0 0 var(--sp-3);
+  text-align: left;
+  font-size: var(--fs-micro);
+  line-height: 1.55;
+  color: var(--text-3);
+}
+
+.sessions__idCell {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.sessions__id,
+.sessions__mono {
+  @include m.mono(var(--fs-mono), var(--text));
+  white-space: nowrap;
+}
+
+.sessions__flag {
+  @include m.pill(5px, 10px);
+  border: var(--hair) solid var(--line);
+  font-family: var(--font-label);
+  font-size: var(--fs-label);
+  text-transform: uppercase;
+  letter-spacing: var(--tr-micro);
+  color: var(--text-3);
+}
+
+.sessions__flag--current {
+  border-color: var(--ok);
+  color: var(--paper);
+  background: rgba(28, 127, 78, 0.18);
+}
+
+.sessions__time {
+  @include m.mono(var(--fs-mono), var(--text-2));
+  white-space: nowrap;
+}
+
+.sessions__rel {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  letter-spacing: 0;
+  color: var(--text-3);
+}
+
+.sessions__device {
+  max-width: 24ch;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  @include m.truncate(2);
+}
+
+.sessions__colAction {
+  text-align: right;
+  white-space: nowrap;
+}
+
+tr[data-current] {
+  background: rgba(240, 238, 230, 0.04);
+}
+
+.sessions__authority {
+  margin: var(--sp-5) 0 0;
+  padding-top: var(--sp-3);
+  border-top: var(--hair) solid var(--line);
+  font-size: var(--fs-micro);
+  line-height: 1.6;
+  color: var(--text-3);
+}

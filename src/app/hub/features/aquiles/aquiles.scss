@@ -1,0 +1,46 @@
+@use '../../styles/mixins' as *;
+
+:host {
+  display: block;
+}
+
+.aquiles {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.aquiles__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  max-width: 62ch;
+}
+
+.aquiles__eyebrow {
+  @include label();
+
+  margin: 0;
+}
+
+.aquiles__name {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-thin);
+  letter-spacing: var(--tr-h1);
+  line-height: var(--lh-h1);
+  color: var(--text);
+}
+
+.aquiles__line {
+  margin: 0;
+  font-size: var(--fs-lead);
+  line-height: var(--lh-lead);
+  color: var(--text-2);
+}
+
+.aquiles__outlet {
+  display: block;
+  min-height: 240px;
+}

@@ -1,0 +1,13 @@
+:host {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ambient {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}

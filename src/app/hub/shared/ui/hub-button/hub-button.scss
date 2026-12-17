@@ -1,0 +1,123 @@
+@use '../../../styles/mixins' as m;
+
+:host {
+  --btn-pad-y: 9px;
+  --btn-pad-x: 18px;
+  --btn-bg: transparent;
+  --btn-fg: var(--text);
+  --btn-border: var(--line);
+  --btn-bg-hover: var(--surface-hover);
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: var(--btn-pad-y) var(--btn-pad-x);
+  border-radius: var(--r-pill);
+  border: var(--hair) solid var(--btn-border);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--font-ui);
+  font-size: var(--fs-btn);
+  font-weight: var(--fw-medium);
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  text-decoration: none;
+  transition:
+    background var(--d-color) var(--ease),
+    border-color var(--d-color) var(--ease),
+    color var(--d-color) var(--ease),
+    transform var(--d-move) var(--ease),
+    opacity var(--d-color) var(--ease);
+  @include m.focus-ring;
+}
+
+:host(:hover:not([disabled]):not([data-loading])) {
+  background: var(--btn-bg-hover);
+}
+
+:host(:active:not([disabled]):not([data-loading])) {
+  transform: scale(0.985);
+}
+
+:host([disabled]),
+:host([aria-disabled='true']) {
+  opacity: 0.42;
+  cursor: not-allowed;
+  transform: none;
+}
+
+:host(.hub-btn--sm) {
+  --btn-pad-y: 6px;
+  --btn-pad-x: 13px;
+  font-size: var(--fs-micro);
+}
+
+:host(.hub-btn--block) {
+  display: flex;
+  width: 100%;
+}
+
+:host(.hub-btn--solid) {
+  --btn-bg: var(--paper);
+  --btn-fg: var(--ink);
+  --btn-border: transparent;
+  --btn-bg-hover: #fff;
+  font-weight: var(--fw-semibold);
+}
+
+:host(.hub-btn--ghost) {
+  --btn-border: transparent;
+  --btn-fg: var(--text-2);
+}
+
+:host(.hub-btn--ghost:hover:not([disabled])) {
+  color: var(--text);
+}
+
+:host(.hub-btn--line) {
+  --btn-fg: var(--text-2);
+}
+
+:host(.hub-btn--line:hover:not([disabled])) {
+  --btn-border: var(--line-strong);
+  color: var(--text);
+}
+
+:host(.hub-btn--danger) {
+  --btn-fg: var(--hot);
+  --btn-border: rgba(232, 80, 58, 0.4);
+  --btn-bg-hover: rgba(232, 80, 58, 0.12);
+}
+
+.label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.spin {
+  width: 11px;
+  height: 11px;
+  flex: none;
+  border-radius: var(--r-circle);
+  border: var(--hair) solid currentColor;
+  border-top-color: transparent;
+  animation: hub-btn-spin 0.9s linear infinite;
+}
+
+@keyframes hub-btn-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@include m.reduced-motion {
+  .spin {
+    animation: none;
+    border-top-color: currentColor;
+    opacity: 0.5;
+  }
+}

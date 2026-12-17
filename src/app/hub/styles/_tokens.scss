@@ -1,0 +1,144 @@
+$hub-bp-sm: 640px;
+$hub-bp-md: 900px;
+$hub-bp-lg: 1200px;
+$hub-bp-xl: 1560px;
+
+.hub {
+  --ink: #070708;
+  --ink-2: #0d0d0c;
+  --ink-soft: #101014;
+  --paper: #f0eee6;
+  --paper-2: #e7e4da;
+
+  --p2: rgba(240, 238, 230, 0.62);
+  --p3: rgba(240, 238, 230, 0.3);
+  --pline: rgba(240, 238, 230, 0.13);
+
+  --i2: rgba(13, 13, 12, 0.62);
+  --i3: rgba(13, 13, 12, 0.34);
+  --iline: rgba(13, 13, 12, 0.12);
+
+  --ok: #1c7f4e;
+  --warn: #9a6b12;
+  --hot: #e8503a;
+  --cold: #6fb6ff;
+
+  --surface: var(--ink);
+  --surface-2: var(--ink-2);
+  --surface-3: var(--ink-soft);
+  --surface-glass: linear-gradient(170deg, rgba(240, 238, 230, 0.075), rgba(240, 238, 230, 0.018));
+  --surface-raise: rgba(240, 238, 230, 0.05);
+  --surface-hover: rgba(240, 238, 230, 0.075);
+  --surface-active: rgba(240, 238, 230, 0.1);
+
+  --line: var(--pline);
+  --line-strong: rgba(240, 238, 230, 0.22);
+  --text: var(--paper);
+  --text-2: var(--p2);
+  --text-3: var(--p3);
+
+  --font-ui: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-label: 'Chakra Petch', 'Inter', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-echo: 'Syne', 'Inter', sans-serif;
+  --font-flux: 'Space Grotesk', 'Inter', sans-serif;
+
+  --fs-display: clamp(2.25rem, 4vw, 3.25rem);
+  --fs-h1: clamp(1.75rem, 2.6vw, 2.25rem);
+  --fs-h2: 1.375rem;
+  --fs-h3: 1.0625rem;
+  --fs-lead: 0.9375rem;
+  --fs-body: 0.875rem;
+  --fs-sm: 0.8125rem;
+  --fs-btn: 0.8125rem;
+  --fs-micro: 0.6875rem;
+  --fs-label: 0.625rem;
+  --fs-mono: 0.75rem;
+  --fs-mono-sm: 0.6875rem;
+  --fs-mono-lg: 0.8125rem;
+
+  --fw-thin: 200;
+  --fw-light: 300;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  --tr-display: -0.055em;
+  --tr-h1: -0.045em;
+  --tr-h2: -0.04em;
+  --tr-h3: -0.03em;
+  --tr-tight: -0.02em;
+  --tr-label: 0.26em;
+  --tr-label-wide: 0.3em;
+  --tr-micro: 0.14em;
+
+  --lh-display: 0.92;
+  --lh-h1: 0.98;
+  --lh-h2: 1.02;
+  --lh-h3: 1.08;
+  --lh-lead: 1.65;
+  --lh-body: 1.6;
+  --lh-mono: 1.55;
+
+  --sp-0: 0px;
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+  --sp-9: 96px;
+
+  --gutter: clamp(18px, 4vw, 48px);
+  --pad-card: var(--sp-5);
+  --pad-card-dense: 14px;
+  --pad-modal: var(--sp-6);
+  --gap-grid: var(--sp-3);
+  --gap-section: clamp(28px, 4vw, 56px);
+
+  --r-pill: 999px;
+  --r-circle: 50%;
+  --r-xl: 28px;
+  --r: 22px;
+  --r-lg: 20px;
+  --r-md: 15px;
+  --r-sm: 11px;
+  --r-xs: 8px;
+  --r-hair: 2px;
+
+  --hair: 1px;
+  --bar: 3px;
+
+  --shadow-raise: 0 1px 0 rgba(240, 238, 230, 0.14) inset;
+  --shadow-panel: 0 1px 0 rgba(240, 238, 230, 0.14) inset, 0 20px 60px rgba(0, 0, 0, 0.5);
+  --shadow-float: 0 1px 0 rgba(240, 238, 230, 0.16) inset, 0 30px 80px rgba(0, 0, 0, 0.62);
+  --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.45);
+
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --pe: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-flat: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  --d-color: 0.3s;
+  --d-soft: 0.45s;
+  --d-move: 0.55s;
+  --d-pill: 0.75s;
+  --d-reveal: 0.9s;
+  --d-page: 0.8s;
+  --d-loader: 1.8s;
+
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-header: 20;
+  --z-nav: 30;
+  --z-dropdown: 40;
+  --z-overlay: 50;
+  --z-modal: 60;
+  --z-toast: 70;
+  --z-cursor: 80;
+
+  --ambient: 0;
+}

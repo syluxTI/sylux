@@ -1,0 +1,64 @@
+@use '../../../styles/mixins' as *;
+
+:host {
+  display: block;
+}
+
+.contas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.contas__count {
+  @include mono(var(--fs-mono-sm), var(--text-3));
+
+  white-space: nowrap;
+}
+
+.contas__caption {
+  @include label();
+
+  text-align: left;
+  padding-bottom: var(--sp-2);
+}
+
+.contas__name {
+  display: block;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tr-tight);
+  color: var(--text);
+}
+
+.contas__site {
+  @include mono(var(--fs-mono-sm), var(--text-3));
+
+  display: block;
+}
+
+.contas__owner {
+  display: block;
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+
+.contas__role {
+  @include label(var(--fs-label), var(--tr-micro));
+
+  display: block;
+}
+
+.contas__unassigned {
+  @include mono(var(--fs-mono-sm), var(--warn));
+}
+
+.contas__mono {
+  @include mono(var(--fs-mono-sm), var(--text-2));
+
+  white-space: nowrap;
+}
+
+.contas__num {
+  text-align: right;
+}

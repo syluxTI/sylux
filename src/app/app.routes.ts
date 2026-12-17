@@ -42,6 +42,10 @@ export const routes: Routes = [
     loadComponent: () => import('./pages/aquiles/aquiles').then((m) => m.Aquiles),
   },
   {
+    path: 'hub',
+    loadChildren: () => import('./hub/hub.routes').then((m) => m.HUB_ROUTES),
+  },
+  {
     path: '**',
     data: { seoKey: 'notFound' },
     loadComponent: () => import('./pages/not-found/not-found').then((m) => m.NotFound),

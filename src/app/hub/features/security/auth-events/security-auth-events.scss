@@ -1,0 +1,86 @@
+@use '../../../styles/mixins' as m;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.auth__tally {
+  @include m.mono(var(--fs-mono), var(--text-2));
+}
+
+.auth__kind {
+  @include m.pill(5px, 11px);
+  border: var(--hair) solid var(--line);
+  font-size: var(--fs-micro);
+  color: var(--text-2);
+}
+
+.auth__kind[data-tone='ok'] {
+  border-color: rgba(28, 127, 78, 0.5);
+  color: var(--paper);
+}
+
+.auth__kind[data-tone='warn'] {
+  border-color: rgba(154, 107, 18, 0.55);
+  color: var(--paper);
+}
+
+.auth__kind[data-tone='hot'] {
+  border-color: rgba(232, 80, 58, 0.6);
+  color: var(--paper);
+  background: rgba(232, 80, 58, 0.14);
+}
+
+.auth__kind[data-tone='cold'] {
+  border-color: rgba(111, 182, 255, 0.5);
+  color: var(--paper);
+}
+
+.auth__time,
+.auth__mono {
+  @include m.mono(var(--fs-mono), var(--text-2));
+  white-space: nowrap;
+}
+
+.auth__rel {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: var(--fs-micro);
+  letter-spacing: 0;
+  color: var(--text-3);
+}
+
+.auth__device {
+  max-width: 22ch;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  @include m.truncate(2);
+}
+
+.auth__reason {
+  max-width: 30ch;
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+
+.auth__corr {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.auth__absent {
+  font-size: var(--fs-micro);
+  color: var(--text-3);
+}
+
+.auth__authority {
+  margin: var(--sp-5) 0 0;
+  padding-top: var(--sp-3);
+  border-top: var(--hair) solid var(--line);
+  font-size: var(--fs-micro);
+  line-height: 1.6;
+  color: var(--text-3);
+}

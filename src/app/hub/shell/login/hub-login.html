@@ -1,0 +1,91 @@
+<div class="scene">
+  <section class="card" #card aria-labelledby="hub-login-title">
+    <header class="card__head">
+      <span class="card__ident" #ident>{{ identifier }}</span>
+      <h1 class="card__title" id="hub-login-title">Acesso do administrador</h1>
+      <p class="card__state">{{ stateLabel() }}</p>
+    </header>
+
+    @if (configured()) {
+      <form class="form" #rows (submit)="submit($event)" novalidate>
+        <label class="field">
+          <span class="field__label">Senha do administrador</span>
+          <input
+            class="field__input"
+            type="password"
+            name="password"
+            autocomplete="current-password"
+            spellcheck="false"
+            [value]="password()"
+            (input)="onPasswordInput($event)"
+            [disabled]="submitting()"
+            required
+          />
+          <span class="field__hint">
+            A verificação é feita pelo backend. Nenhuma senha é avaliada neste navegador.
+          </span>
+        </label>
+
+        @if (error(); as current) {
+          <div class="alert" role="alert" [attr.data-kind]="current.kind">
+            <span class="alert__title">{{ errorTitle() }}</span>
+            @if (errorDetail(); as detail) {
+              <span class="alert__detail">{{ detail }}</span>
+            }
+          </div>
+        }
+
+        <div class="actions">
+          <button class="submit" type="submit" [disabled]="!canSubmit()">
+            {{ submitting() ? 'Verificando' : 'Entrar' }}
+          </button>
+        </div>
+
+        <footer class="endpoint">
+          <span class="endpoint__key">API</span>
+          <span class="endpoint__value">{{ baseUrl() }}</span>
+          <button class="endpoint__change" type="button" (click)="changeBaseUrl()">Trocar</button>
+        </footer>
+      </form>
+    } @else {
+      <div class="form" #setupRows>
+        <div class="alert" role="status" data-kind="unconfigured">
+          <span class="alert__title">API não configurada</span>
+          <span class="alert__detail">
+            Não existe URL base de API registrada neste navegador. Sem ela nenhuma autenticação pode
+            ser feita, porque a decisão é sempre do backend.
+          </span>
+        </div>
+
+        <label class="field">
+          <span class="field__label">URL base da API</span>
+          <input
+            class="field__input"
+            type="url"
+            name="baseUrl"
+            inputmode="url"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="https://api.exemplo.com"
+            [value]="baseUrlDraft()"
+            (input)="onBaseUrlInput($event)"
+          />
+          <span class="field__hint">
+            As requisições usam o prefixo /v1 a partir dessa base.
+          </span>
+        </label>
+
+        @if (configError(); as message) {
+          <div class="alert" role="alert" data-kind="validation">
+            <span class="alert__title">URL inválida</span>
+            <span class="alert__detail">{{ message }}</span>
+          </div>
+        }
+
+        <div class="actions">
+          <button class="submit" type="button" (click)="applyBaseUrl()">Registrar API</button>
+        </div>
+      </div>
+    }
+  </section>
+</div>
