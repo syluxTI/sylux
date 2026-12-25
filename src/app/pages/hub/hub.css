@@ -209,6 +209,7 @@ body.light .head img {
 
 .pills-sec {
   margin-top: clamp(50px, 8vw, 90px);
+  display: none;
 }
 .pills-head {
   display: flex;
