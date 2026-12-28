@@ -524,7 +524,7 @@ body.light .head img {
   .pill,
   .pill *,
   .pill .pbg {
-    transition-duration: 0.01ms !important;
+    transition: none !important;
   }
 }
 
@@ -823,6 +823,6 @@ body.light .novo-logo--aquiles {
 @media (prefers-reduced-motion: reduce) {
   .novo,
   .novo * {
-    transition-duration: 0.01ms !important;
+    transition: none !important;
   }
 }
