@@ -1,0 +1,130 @@
+export const echo = {
+  'echo.slides': '序章|主張|プロダクト|歩み|導入企業|お問い合わせ',
+  'echo.nav.product': 'プロダクト',
+  'echo.nav.clients': '導入企業',
+  'echo.nav.contact': 'お問い合わせ',
+
+  'echo.open.kick': 'サービスとしてのオーケストレーション',
+  'echo.open.line1': 'すべての判断に',
+  'echo.open.line2': '残る響き。',
+  'echo.open.lead':
+    'アプリケーションが投げる呼び出しは、必ず波を残します。SYLUX はその波をとらえ、測り、経路を決め、安く速く検証可能な知能として返します。',
+  'echo.open.primary': '相談する',
+  'echo.open.secondary': 'プロダクトを見る',
+  'echo.open.scroll': 'スクロール',
+
+  'echo.cursor.talk': '相談',
+  'echo.cursor.scroll': '下へ',
+  'echo.cursor.open': '開く',
+  'echo.cursor.send': '送信',
+
+  'echo.thesis.kick': '主張',
+  'echo.thesis.statement': '知能はもう希少ではありません。いま希少なのは、それを制御する力です。',
+  'echo.thesis.cost.title': 'コスト',
+  'echo.thesis.cost.text': 'トークン単価は毎月下がります。設計が悪いことによる無駄は下がりません。',
+  'echo.thesis.trust.title': '信頼',
+  'echo.thesis.trust.text':
+    '署名付きのトレースがなければ、昨日システムが何を答えたのかを証明できません。',
+  'echo.thesis.speed.title': 'スピード',
+  'echo.thesis.speed.text':
+    'モデルの差し替えにかかるのは数分であるべきで、数スプリントではありません。',
+
+  'echo.product.kick': 'プロダクト',
+  'echo.product.line1': '三つの楽器、',
+  'echo.product.line2': 'ひとつの譜面。',
+  'echo.product.details': '詳細を見る',
+  'echo.product.conductor.summary':
+    '意図を実行グラフにコンパイル。誰が何を、いつ、いくらで担うかを決めます。',
+  'echo.product.resonance.summary':
+    '実行ごとに観測し、意味的なドリフトを測り、利用者が気づく前に補正を返します。',
+  'echo.product.silence.summary':
+    '出力の前に動くデータポリシー。保管地、マスキング、暗号学的な証明まで。',
+
+  'echo.card.label': '楽器 {number}',
+  'echo.card.cta': '相談する',
+  'echo.card.conductor.description':
+    '意図のコンパイラー。成果の記述を、エージェント・ツール・モデルから成る実行可能なグラフに変換し、文脈が変われば組み直します。',
+  'echo.card.conductor.k1.label': 'コンパイル時間',
+  'echo.card.conductor.k1.value': '612ms p50',
+  'echo.card.conductor.k2.label': 'グラフあたりのノード数',
+  'echo.card.conductor.k2.value': '最大 240',
+  'echo.card.conductor.k3.label': '再計画',
+  'echo.card.conductor.k3.value': '実行中に',
+  'echo.card.conductor.k4.label': '形式',
+  'echo.card.conductor.k4.value': '宣言的',
+  'echo.card.resonance.description':
+    '観測のレイヤー。実行ごとに品質、コスト、意味的ドリフトを測り、利用者が気づく前にルーターへ補正を戻します。',
+  'echo.card.resonance.k1.label': 'トレース／日',
+  'echo.card.resonance.k1.value': '1800万',
+  'echo.card.resonance.k2.label': 'ドリフト検知',
+  'echo.card.resonance.k2.value': '4分',
+  'echo.card.resonance.k3.label': '保持期間',
+  'echo.card.resonance.k3.value': '90日',
+  'echo.card.resonance.k4.label': 'リプレイ',
+  'echo.card.resonance.k4.value': '決定的',
+  'echo.card.silence.description':
+    '出力の前に適用されるデータポリシー。リージョンごとの保管、個人情報の自動マスキング、下した判断すべての暗号学的な証明。',
+  'echo.card.silence.k1.label': 'マスキング／分',
+  'echo.card.silence.k1.value': '620',
+  'echo.card.silence.k2.label': '保管リージョン',
+  'echo.card.silence.k2.value': 'BR · EU · US',
+  'echo.card.silence.k3.label': '署名方式',
+  'echo.card.silence.k3.value': 'ed25519',
+  'echo.card.silence.k4.label': '認証',
+  'echo.card.silence.k4.value': 'SOC 2 · ISO 27001',
+
+  'echo.path.kick': '歩み',
+  'echo.path.line1': '一本のスクリプトから',
+  'echo.path.line2': 'メッシュへ。',
+  'echo.path.drag': 'ドラッグ',
+  'echo.path.2023.title': '最初のルーター',
+  'echo.path.2023.text': '本番を落とさずに二つのモデルを選び分けるための、社内用スクリプト。',
+  'echo.path.2023.meta': '社内ユーザー 4件',
+  'echo.path.2024.title': '公開メッシュ',
+  'echo.path.2024.text': 'API を公開。12モデル、1リージョン、見た目は無骨でとても速いコンソール。',
+  'echo.path.2024.meta': '180チーム',
+  'echo.path.2025.title': '証明とポリシー',
+  'echo.path.2025.text':
+    '署名付きトレース、厳密なリプレイ、リージョン別のデータ保管。SOC 2 Type II を取得。',
+  'echo.path.2025.meta': '1,400チーム',
+  'echo.path.2026.title': 'Echo',
+  'echo.path.2026.text': 'メッシュが自らの響きから学び、実行ごとに次の経路を調整します。',
+  'echo.path.2026.meta': '2,800チーム',
+  'echo.path.next.year': '次',
+  'echo.path.next.title': 'プライベートメッシュ',
+  'echo.path.next.text':
+    'お客様のモデル、お客様のハード、わたしたちのオーケストレーション。VPC の中で。',
+  'echo.path.next.meta': 'クローズドテスト中',
+
+  'echo.clients.kick': '導入企業',
+  'echo.clients.quote1': 'プロダクトのコードを1行も変えずに、推論コストを64%削減できました。',
+  'echo.clients.cite1': 'エンジニアリング責任者 · 利用者900万人のフィンテック',
+  'echo.clients.quote2': '署名付きリプレイのおかげで、監査との3か月に及ぶ議論が終わりました。',
+  'echo.clients.cite2': 'データ部門責任者 · 国内の保険会社',
+  'echo.clients.quote3': '金曜の午後にプロバイダーを切り替えました。誰も気づきませんでした。',
+  'echo.clients.cite3': 'スタッフエンジニア · BtoB マーケットプレイス',
+
+  'echo.end.kick': 'セッションの終わり',
+  'echo.end.title': '響かせよう。',
+  'echo.end.lead':
+    'まずは月100万トークンから、カード登録なしで。波が大きくなったら上げてください。',
+  'echo.end.cta': '相談する',
+  'echo.end.edition': 'Echo Edition · 05 / 05',
+  'echo.end.offices': 'サンパウロ · リスボン · オースティン',
+
+  'echo.fab.sound': '環境サウンド',
+  'echo.fab.top': 'ページ先頭へ',
+  'echo.fab.talk': '相談する',
+
+  'echo.contact.kick': 'お問い合わせ',
+  'echo.contact.title': 'あなたの響きを<br>聞かせてください。',
+  'echo.contact.lead':
+    '何をつくっているのか教えてください。営業時間4時間以内に、具体的な進め方をお返しします。',
+  'echo.contact.name': 'お名前',
+  'echo.contact.email': '会社のメールアドレス',
+  'echo.contact.need': '何をオーケストレーションしたいですか？',
+  'echo.contact.submit': '送信',
+  'echo.contact.sending': '送信中…',
+  'echo.contact.doneTitle': '届きました。',
+  'echo.contact.doneLead': 'メッセージを受け取りました。追ってご連絡します。',
+} as const;

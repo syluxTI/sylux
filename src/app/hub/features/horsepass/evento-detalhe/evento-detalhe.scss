@@ -1,0 +1,24 @@
+@use '../../../styles/mixins' as m;
+@use '../hp-mixins' as hp;
+
+:host {
+  display: block;
+}
+
+@include hp.base;
+@include hp.table;
+
+.hp-days {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin: var(--sp-4) 0 0;
+  padding: 0;
+}
+
+.hp-days li {
+  @include m.pill(5px, 11px);
+  @include m.line(all);
+  @include m.mono(var(--fs-mono-sm), var(--text-2));
+}

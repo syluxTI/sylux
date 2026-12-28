@@ -1,0 +1,176 @@
+<hub-page eyebrow="HorsePass · Evento" [title]="titulo()" subtitle="Credenciamento e validação apurados pela API do HorsePass.">
+  <ng-container hub-page-actions>
+    <a hub-button variant="ghost" size="sm" routerLink="../../eventos">Voltar</a>
+    <button hub-button variant="line" size="sm" type="button" (click)="res.reload()">
+      Atualizar
+    </button>
+  </ng-container>
+
+  <hub-toolbar>
+    <ng-container hub-toolbar-start>
+      <hub-copy [value]="id()" label="ID do evento" />
+    </ng-container>
+    <ng-container hub-toolbar-end>
+      @if (detail()?.generatedAt; as generatedAt) {
+        <span class="hp-stamp">Apurado em {{ generatedAt | hubDateTime: true }}</span>
+      }
+    </ng-container>
+  </hub-toolbar>
+
+  <hub-state
+    label="o evento"
+    [state]="res.state()"
+    [error]="res.error()"
+    [empty]="vazio()"
+    [skeletonRows]="5"
+    emptyTitle="Evento não encontrado"
+    emptyDetail="A API do HorsePass não retornou este evento."
+    (retry)="res.reload()"
+  >
+    @if (detail(); as dados) {
+      <div class="hp-stack">
+        <hub-card data-hp-reveal [title]="dados.event.name" [subtitle]="dados.event.venue ?? 'Local não informado'">
+          <ng-container hub-card-actions>
+            <span class="hp-chip">{{ statusLabels[dados.event.status] }}</span>
+            @if (dados.event.today?.isLive) {
+              <span class="hp-chip hp-chip--live">Ao vivo</span>
+            }
+          </ng-container>
+
+          <dl class="hp-facts">
+            <div class="hp-facts__item">
+              <dt>Início</dt>
+              <dd>{{ dados.event.startsAt | hubDateTime }}</dd>
+            </div>
+            <div class="hp-facts__item">
+              <dt>Término</dt>
+              <dd>{{ dados.event.endsAt | hubDateTime }}</dd>
+            </div>
+            <div class="hp-facts__item">
+              <dt>Fuso do evento</dt>
+              <dd class="hp-mono">{{ dados.event.timezone }}</dd>
+            </div>
+            <div class="hp-facts__item">
+              <dt>Lugares</dt>
+              <dd class="hp-mono">
+                @if (dados.event.capacity === null) {
+                  <span class="hp-unavailable">indisponível</span>
+                } @else {
+                  {{ dados.event.capacity }}
+                }
+              </dd>
+            </div>
+            <div class="hp-facts__item">
+              <dt>Caixa do evento</dt>
+              <dd>{{ dados.event.cashierLocation ?? 'Não informado' }}</dd>
+            </div>
+            <div class="hp-facts__item">
+              <dt>QR externo</dt>
+              <dd>
+                {{
+                  dados.event.externalQrRequiresConfirmation
+                    ? 'Exige conferência do documento'
+                    : 'Aceito sem conferência'
+                }}
+              </dd>
+            </div>
+          </dl>
+
+          @if (dados.event.days.length > 0) {
+            <ul class="hp-days">
+              @for (dia of dados.event.days; track dia) {
+                <li class="hp-mono">{{ dia }}</li>
+              }
+            </ul>
+          }
+        </hub-card>
+
+        <section class="hp-metrics" data-hp-reveal aria-label="Credenciamento do evento">
+          <hub-metric
+            label="Presentes"
+            hint="Participantes com check-in aprovado"
+            [value]="dados.checkins?.present ?? null"
+          />
+          <hub-metric label="Público esperado" [value]="dados.checkins?.expected ?? null" />
+          <hub-metric label="Check-ins aprovados" [value]="dados.validations?.approved ?? null" />
+          <hub-metric
+            label="Leituras duplicadas"
+            hint="Já fez check-in hoje"
+            [value]="dados.validations?.duplicate ?? null"
+          />
+          <hub-metric
+            label="Sem autorização"
+            hint="Ingresso revogado na leitura"
+            [value]="dados.validations?.revoked ?? null"
+          />
+          <hub-metric label="Leitura por QR" unit="%" [decimals]="1" [value]="qrPercent()" />
+        </section>
+
+        @if (dados.categories.length > 0) {
+          <hub-card data-hp-reveal title="Ingressos por categoria" [flush]="true">
+            <hub-table [dense]="true">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Categoria</th>
+                    <th scope="col">Faixa</th>
+                    <th scope="col" class="is-amount">Ingressos</th>
+                    <th scope="col" class="is-amount">Ativos hoje</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (categoria of dados.categories; track categoria.id) {
+                    <tr data-hp-row>
+                      <td class="is-key">{{ categoria.name }}</td>
+                      <td>
+                        @if (categoria.tier) {
+                          <span class="hp-chip">{{ tierLabels[categoria.tier] }}</span>
+                        } @else {
+                          <span class="hp-unavailable">sem faixa</span>
+                        }
+                      </td>
+                      <td class="is-amount">{{ categoria.ticketCount }}</td>
+                      <td class="is-amount">{{ categoria.activeTodayCount }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </hub-table>
+          </hub-card>
+        }
+
+        @if (dados.validations && dados.validations.byMethod.length > 0) {
+          <hub-card data-hp-reveal title="Validações por método" [flush]="true">
+            <hub-table [dense]="true">
+              <table>
+                <thead>
+                  <tr>
+                    <th scope="col">Método</th>
+                    <th scope="col" class="is-amount">Leituras</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (entrada of dados.validations.byMethod; track entrada.method) {
+                    <tr data-hp-row>
+                      <td class="is-key">{{ methodLabels[entrada.method] }}</td>
+                      <td class="is-amount">{{ entrada.count }}</td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </hub-table>
+          </hub-card>
+        }
+
+        @if (arrivals().length > 0) {
+          <hub-card data-hp-reveal title="Chegada do público" subtitle="Check-ins aprovados por hora.">
+            <hub-sparkline [points]="arrivals()" [height]="72" tone="cold" />
+            @if (dados.checkins?.peakHour !== null && dados.checkins?.peakHour !== undefined) {
+              <p class="hp-note">Pico a partir das {{ dados.checkins?.peakHour }}h.</p>
+            }
+          </hub-card>
+        }
+      </div>
+    }
+  </hub-state>
+</hub-page>

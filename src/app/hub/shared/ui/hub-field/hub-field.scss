@@ -1,0 +1,49 @@
+@use '../../../styles/mixins' as m;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.lab {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  cursor: pointer;
+  @include m.label(var(--fs-label), var(--tr-label), var(--text-3));
+}
+
+.lab__req {
+  color: var(--hot);
+  letter-spacing: 0;
+}
+
+.control {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.msg {
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+}
+
+.msg--hint {
+  color: var(--text-3);
+}
+
+.msg--error {
+  color: var(--hot);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}

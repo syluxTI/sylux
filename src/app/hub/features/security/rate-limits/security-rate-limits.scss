@@ -1,0 +1,126 @@
+@use '../../../styles/mixins' as m;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.limits__tally {
+  @include m.mono(var(--fs-mono), var(--text-2));
+}
+
+.limits__note {
+  max-width: 44ch;
+  font-size: var(--fs-micro);
+  line-height: 1.55;
+  color: var(--text-3);
+}
+
+.limits__metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--gap-grid);
+  margin-bottom: var(--sp-5);
+}
+
+.limits__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: var(--gap-grid);
+}
+
+.limits__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: var(--sp-3);
+}
+
+.limits__fact {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.limits__factLabel {
+  @include m.label(var(--fs-label), var(--tr-micro), var(--text-3));
+}
+
+.limits__factValue {
+  @include m.mono(var(--fs-mono-lg), var(--text));
+}
+
+.limits__factHint {
+  font-size: var(--fs-micro);
+  color: var(--text-3);
+}
+
+.limits__bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+}
+
+.limits__barTrack {
+  position: relative;
+  flex: 1 1 auto;
+  height: var(--bar);
+  border-radius: var(--r-pill);
+  background: var(--line);
+  overflow: hidden;
+}
+
+.limits__barFill {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--paper);
+  transition: width var(--d-move) var(--ease);
+}
+
+.limits__bar[data-level='near'] .limits__barFill {
+  background: var(--warn);
+}
+
+.limits__bar[data-level='over'] .limits__barFill {
+  background: var(--hot);
+}
+
+.limits__pct {
+  min-width: 4ch;
+  text-align: right;
+  @include m.mono(var(--fs-mono), var(--text));
+}
+
+.limits__bar[data-level='near'] .limits__pct {
+  color: var(--warn);
+}
+
+.limits__bar[data-level='over'] .limits__pct {
+  color: var(--hot);
+}
+
+.limits__absent {
+  margin: var(--sp-4) 0 0;
+  padding-top: var(--sp-3);
+  border-top: var(--hair) solid var(--line);
+  font-size: var(--fs-micro);
+  line-height: 1.55;
+  color: var(--text-3);
+}
+
+@include m.reduced-motion {
+  .limits__barFill {
+    transition: none;
+  }
+}
+
+.limits__authority {
+  margin: var(--sp-5) 0 0;
+  padding-top: var(--sp-3);
+  border-top: var(--hair) solid var(--line);
+  font-size: var(--fs-micro);
+  line-height: 1.6;
+  color: var(--text-3);
+}

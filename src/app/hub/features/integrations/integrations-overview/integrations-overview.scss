@@ -1,0 +1,79 @@
+@use '../../../styles/mixins' as *;
+
+:host {
+  display: block;
+}
+
+.notice {
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text-2);
+  max-width: 72ch;
+  margin: 0 0 var(--sp-3);
+
+  &:last-of-type {
+    margin-bottom: 0;
+  }
+}
+
+.mono {
+  @include mono(var(--fs-mono), var(--text));
+  overflow-wrap: anywhere;
+}
+
+.tally {
+  @include mono(var(--fs-mono-sm), var(--text-2));
+}
+
+.filter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.filter-label {
+  @include label(var(--fs-label), var(--tr-label), var(--text-3));
+}
+
+.groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-section);
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  padding-bottom: var(--sp-2);
+  border-bottom: var(--hair) solid var(--line);
+}
+
+.group-title {
+  @include display(var(--fs-h2), var(--fw-light), var(--tr-h2), var(--lh-h2));
+  margin: 0;
+  color: var(--text);
+}
+
+.group-meta {
+  @include mono(var(--fs-mono-sm), var(--text-3));
+}
+
+.cards {
+  display: grid;
+  gap: var(--gap-grid);
+  grid-template-columns: 1fr;
+}
+
+@include up(900px) {
+  .cards {
+    grid-template-columns: repeat(auto-fit, minmax(380px, 1fr));
+  }
+}

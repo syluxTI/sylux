@@ -1,0 +1,15 @@
+@use '../../styles/mixins' as m;
+
+:host {
+  display: block;
+}
+
+.hp-nav {
+  display: block;
+  margin-bottom: var(--sp-5);
+
+  @include m.reduced-motion {
+    transform: none;
+    opacity: 1;
+  }
+}

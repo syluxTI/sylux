@@ -1,0 +1,18 @@
+@if (geometry(); as geo) {
+  <svg
+    class="chart"
+    [attr.viewBox]="box()"
+    preserveAspectRatio="none"
+    role="img"
+    [attr.aria-label]="caption()"
+  >
+    @if (geo.single) {
+      <circle class="dot" [attr.cx]="geo.dotX" [attr.cy]="geo.dotY" r="2" />
+    } @else {
+      <path class="area" [attr.d]="geo.area" />
+      <path class="line" [attr.d]="geo.line" vector-effect="non-scaling-stroke" />
+    }
+  </svg>
+} @else {
+  <span class="none" [attr.aria-label]="caption()">{{ noData }}</span>
+}

@@ -1,0 +1,43 @@
+<hub-card [title]="product().name" [subtitle]="product().role">
+  <ng-container hub-card-actions>
+    <a hub-button variant="ghost" size="sm" [routerLink]="product().route">Abrir</a>
+  </ng-container>
+
+  <hub-state
+    [state]="state()"
+    [error]="error()"
+    [empty]="empty()"
+    [label]="product().name"
+    [skeletonRows]="3"
+    emptyTitle="Sem resumo"
+    emptyDetail="O backend não devolveu indicadores para este produto."
+    (retry)="retry.emit()"
+  >
+    <div class="pcard">
+      <div class="pcard__head">
+        <span class="pcard__figure" #figure></span>
+        <span class="pcard__figure-label">{{ headlineLabel() }}</span>
+      </div>
+
+      @if (status(); as serviceState) {
+        <hub-status-pill [state]="serviceState" [detail]="statusDetail()" />
+      }
+
+      @if (metrics().length > 0) {
+        <dl class="pcard__metrics">
+          @for (metric of metrics(); track metricKey(metric, $index)) {
+            <div class="pcard__metric">
+              <dt>{{ metricLabel(metric) }}</dt>
+              <dd>{{ metricText(metric) }}</dd>
+            </div>
+          }
+        </dl>
+      }
+
+      <p class="pcard__stamps">
+        <span class="pcard__stamp">Último evento {{ summary()?.lastEventAt | hubRelative }}</span>
+        <span class="pcard__stamp">Atualizado {{ summary()?.updatedAt | hubRelative }}</span>
+      </p>
+    </div>
+  </hub-state>
+</hub-card>

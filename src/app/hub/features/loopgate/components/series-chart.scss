@@ -1,0 +1,122 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.sc__legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem 1.25rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.4rem;
+  }
+}
+
+.sc__swatch {
+  align-self: center;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+}
+
+.sc__name {
+  font-size: var(--fs-sm, 0.8125rem);
+  color: var(--text-2, rgba(240, 238, 230, 0.62));
+}
+
+.sc__val {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-mono, 0.75rem);
+  font-variant-numeric: tabular-nums;
+  color: var(--text, #f0eee6);
+}
+
+.sc__when {
+  margin-inline-start: auto;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-mono-sm, 0.6875rem);
+  color: var(--text-3, rgba(240, 238, 230, 0.3));
+}
+
+.sc__plot {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0.6rem;
+}
+
+.sc__axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  text-align: right;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-mono-sm, 0.6875rem);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3, rgba(240, 238, 230, 0.3));
+}
+
+.sc__stage {
+  position: relative;
+  min-width: 0;
+  touch-action: pan-y;
+
+  // Fora do fluxo: o viewBox daria ao SVG uma altura própria, maior que a da moldura.
+  svg {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+}
+
+.sc__grid {
+  stroke: var(--line, rgba(240, 238, 230, 0.13));
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+  vector-effect: non-scaling-stroke;
+
+  &--base {
+    stroke-dasharray: none;
+  }
+}
+
+.sc__line {
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.sc__cursor {
+  stroke: var(--line-strong, rgba(240, 238, 230, 0.22));
+  stroke-width: 1;
+}
+
+.sc__dot {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px var(--surface, #070708);
+  pointer-events: none;
+}
+
+.sc__ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-block-start: 0.4rem;
+  padding-inline-start: 2.6rem;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-mono-sm, 0.6875rem);
+  color: var(--text-3, rgba(240, 238, 230, 0.3));
+}

@@ -1,0 +1,130 @@
+export const echo = {
+  'echo.slides': 'Opening|Thesis|Product|Path|Clients|Contact',
+  'echo.nav.product': 'Product',
+  'echo.nav.clients': 'Clients',
+  'echo.nav.contact': 'Contact',
+
+  'echo.open.kick': 'Orchestration as a Service',
+  'echo.open.line1': 'The echo of',
+  'echo.open.line2': 'every decision.',
+  'echo.open.lead':
+    'Every call your application makes leaves a wave. SYLUX captures that wave, measures it, routes it and gives it back as intelligence that is cheap, fast and provable.',
+  'echo.open.primary': 'Talk to us',
+  'echo.open.secondary': 'See the product',
+  'echo.open.scroll': 'Scroll',
+
+  'echo.cursor.talk': 'Talk',
+  'echo.cursor.scroll': 'Down',
+  'echo.cursor.open': 'Open',
+  'echo.cursor.send': 'Send',
+
+  'echo.thesis.kick': 'Thesis',
+  'echo.thesis.statement':
+    'Intelligence is no longer scarce. What is scarce now is control over it.',
+  'echo.thesis.cost.title': 'Cost',
+  'echo.thesis.cost.text':
+    'The price per token drops every month. The waste from bad architecture does not.',
+  'echo.thesis.trust.title': 'Trust',
+  'echo.thesis.trust.text':
+    'Without a signed trace, there is no way to prove what your system answered yesterday.',
+  'echo.thesis.speed.title': 'Speed',
+  'echo.thesis.speed.text': 'Switching models should take minutes, not entire sprints.',
+
+  'echo.product.kick': 'Product',
+  'echo.product.line1': 'Three instruments,',
+  'echo.product.line2': 'one score.',
+  'echo.product.details': 'See details',
+  'echo.product.conductor.summary':
+    'Compiles intent into an execution graph. Decides who plays what, when and for how much.',
+  'echo.product.resonance.summary':
+    'Watches every run, measures semantic drift and returns the correction before users notice.',
+  'echo.product.silence.summary':
+    'Data policies that act before the output: residency, redaction and cryptographic proof.',
+
+  'echo.card.label': 'Instrument {number}',
+  'echo.card.cta': 'Talk to us',
+  'echo.card.conductor.description':
+    'An intent compiler. It turns a description of an outcome into an executable graph of agents, tools and models — and recompiles when the context changes.',
+  'echo.card.conductor.k1.label': 'Compile time',
+  'echo.card.conductor.k1.value': '612ms p50',
+  'echo.card.conductor.k2.label': 'Nodes per graph',
+  'echo.card.conductor.k2.value': 'up to 240',
+  'echo.card.conductor.k3.label': 'Replanning',
+  'echo.card.conductor.k3.value': 'in flight',
+  'echo.card.conductor.k4.label': 'Format',
+  'echo.card.conductor.k4.value': 'declarative',
+  'echo.card.resonance.description':
+    'The observation layer. It measures quality, cost and semantic drift on every run and feeds the correction back to the router before users notice.',
+  'echo.card.resonance.k1.label': 'Traces/day',
+  'echo.card.resonance.k1.value': '18M',
+  'echo.card.resonance.k2.label': 'Drift detection',
+  'echo.card.resonance.k2.value': '4 min',
+  'echo.card.resonance.k3.label': 'Retention',
+  'echo.card.resonance.k3.value': '90 days',
+  'echo.card.resonance.k4.label': 'Replay',
+  'echo.card.resonance.k4.value': 'deterministic',
+  'echo.card.silence.description':
+    'Data policy applied before the output leaves. Regional residency, automatic PII redaction and cryptographic proof of every decision made.',
+  'echo.card.silence.k1.label': 'Redactions/min',
+  'echo.card.silence.k1.value': '620',
+  'echo.card.silence.k2.label': 'Residencies',
+  'echo.card.silence.k2.value': 'BR · EU · US',
+  'echo.card.silence.k3.label': 'Signature',
+  'echo.card.silence.k3.value': 'ed25519',
+  'echo.card.silence.k4.label': 'Certifications',
+  'echo.card.silence.k4.value': 'SOC 2 · ISO 27001',
+
+  'echo.path.kick': 'Path',
+  'echo.path.line1': 'From a script',
+  'echo.path.line2': 'to a mesh.',
+  'echo.path.drag': 'drag',
+  'echo.path.2023.title': 'First router',
+  'echo.path.2023.text':
+    'An internal script to pick between two models without bringing production down.',
+  'echo.path.2023.meta': '4 internal clients',
+  'echo.path.2024.title': 'Public mesh',
+  'echo.path.2024.text': 'We opened the API. 12 models, one region, an ugly and very fast console.',
+  'echo.path.2024.meta': '180 teams',
+  'echo.path.2025.title': 'Proof and policy',
+  'echo.path.2025.text': 'Signed traces, exact replay and regional data residency. SOC 2 Type II.',
+  'echo.path.2025.meta': '1,400 teams',
+  'echo.path.2026.title': 'Echo',
+  'echo.path.2026.text': 'The mesh learns from its own echo: every run tunes the next route.',
+  'echo.path.2026.meta': '2,800 teams',
+  'echo.path.next.year': 'Next',
+  'echo.path.next.title': 'Private mesh',
+  'echo.path.next.text': 'Your model, your hardware, our orchestration — inside your VPC.',
+  'echo.path.next.meta': 'in closed testing',
+
+  'echo.clients.kick': 'Who uses it',
+  'echo.clients.quote1': 'We cut 64% of our inference cost without changing a line of the product.',
+  'echo.clients.cite1': 'Engineering Director · fintech with 9M users',
+  'echo.clients.quote2': 'The signed replay ended three months of debate with our auditors.',
+  'echo.clients.cite2': 'Head of Data · national insurer',
+  'echo.clients.quote3': 'We switched providers on a Friday afternoon. Nobody noticed.',
+  'echo.clients.cite3': 'Staff Engineer · B2B marketplace',
+
+  'echo.end.kick': 'End of session',
+  'echo.end.title': 'Make an echo.',
+  'echo.end.lead':
+    'Start today with 1 million tokens a month, no card required. Move up when the wave grows.',
+  'echo.end.cta': 'Talk to us',
+  'echo.end.edition': 'Echo Edition · 05 / 05',
+  'echo.end.offices': 'São Paulo · Lisbon · Austin',
+
+  'echo.fab.sound': 'Ambient sound',
+  'echo.fab.top': 'Back to top',
+  'echo.fab.talk': 'Talk to us',
+
+  'echo.contact.kick': 'Contact',
+  'echo.contact.title': 'Let us hear<br>your echo.',
+  'echo.contact.lead':
+    'Tell us what you are building. We reply within 4 business hours with a concrete plan.',
+  'echo.contact.name': 'Name',
+  'echo.contact.email': 'Work email',
+  'echo.contact.need': 'What do you want to orchestrate?',
+  'echo.contact.submit': 'Send',
+  'echo.contact.sending': 'Sending…',
+  'echo.contact.doneTitle': 'It echoed.',
+  'echo.contact.doneLead': 'We got your message. You will hear back shortly.',
+} as const;

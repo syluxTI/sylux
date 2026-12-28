@@ -1,0 +1,103 @@
+:host {
+  display: block;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.perfis__caption {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.perfis__search,
+.perfis__filter {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-width: 0;
+}
+
+.perfis__search {
+  flex: 1 1 18rem;
+}
+
+.perfis__searchLabel {
+  font-family: var(--font-label, inherit);
+  font-size: var(--fs-label, 0.625rem);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-3, rgba(240, 238, 230, 0.3));
+}
+
+.perfis__count {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-mono-sm, 0.6875rem);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-3, rgba(240, 238, 230, 0.3));
+}
+
+.perfis__slug {
+  display: block;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-mono, 0.75rem);
+  color: var(--text, #f0eee6);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+.perfis__name {
+  display: block;
+  margin-block-start: 0.15rem;
+  font-size: var(--fs-sm, 0.8125rem);
+  font-weight: 400;
+  color: var(--text-2, rgba(240, 238, 230, 0.62));
+}
+
+.perfis__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--line, rgba(240, 238, 230, 0.13));
+  border-radius: 999px;
+  font-family: var(--font-label, inherit);
+  font-size: var(--fs-label, 0.625rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3, rgba(240, 238, 230, 0.3));
+
+  &[data-on] {
+    border-color: color-mix(in srgb, var(--ok, #1c7f4e) 60%, transparent);
+    color: var(--text, #f0eee6);
+  }
+}
+
+.num {
+  text-align: right;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-mono, 0.75rem);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.actions {
+  text-align: right;
+  white-space: nowrap;
+}

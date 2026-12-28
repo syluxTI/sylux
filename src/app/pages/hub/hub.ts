@@ -1,6 +1,14 @@
-import { AfterViewInit, Component, OnDestroy, ViewEncapsulation } from '@angular/core';
+import {
+  AfterViewInit,
+  Component,
+  OnDestroy,
+  ViewEncapsulation,
+  computed,
+  inject,
+} from '@angular/core';
 import anime from 'animejs';
 import { gsap } from 'gsap';
+import { I18nService } from '../../i18n';
 import { $, $$, lerp, rnd } from '../../core/dom';
 import { PAGE_PATH } from '../../core/page-links';
 import { PageRuntime } from '../../core/page-runtime';
@@ -11,8 +19,19 @@ interface HubProduct {
   what: string;
   who: string;
   d: string;
-  g: string[];
+  g: readonly string[];
   f: string | null;
+}
+
+interface HubNovo {
+  n: string;
+  name: string;
+  letras: string[];
+  logo: string;
+  what: string;
+  d: string;
+  g: readonly string[];
+  f: string;
 }
 
 interface NetPoint {
@@ -30,107 +49,91 @@ interface NetPoint {
   encapsulation: ViewEncapsulation.None,
 })
 export class Hub implements AfterViewInit, OnDestroy {
-  protected readonly products: HubProduct[] = [
+  private readonly i18n = inject(I18nService);
+
+  protected readonly t = this.i18n.t;
+  protected readonly year = String(new Date().getFullYear());
+
+  protected readonly novos = computed<readonly HubNovo[]>(() => [
+    {
+      n: this.t('hub.card.launch', { number: '01' }),
+      name: 'HorsePass',
+      letras: [...'HorsePass'],
+      logo: 'horsepass',
+      what: this.t('hub.launch.horsepass.what'),
+      d: this.t('hub.launch.horsepass.description'),
+      g: this.i18n.list('hub.launch.horsepass.tags'),
+      f: PAGE_PATH.horsepass,
+    },
+    {
+      n: this.t('hub.card.launch', { number: '02' }),
+      name: 'Aquiles',
+      letras: [...'Aquiles'],
+      logo: 'aquiles',
+      what: this.t('hub.launch.aquiles.what'),
+      d: this.t('hub.launch.aquiles.description'),
+      g: this.i18n.list('hub.launch.aquiles.tags'),
+      f: PAGE_PATH.aquiles,
+    },
+    {
+      n: this.t('hub.card.launch', { number: '03' }),
+      name: 'LoopGate',
+      letras: [...'LoopGate'],
+      logo: 'loopgate',
+      what: this.t('hub.launch.loopgate.what'),
+      d: this.t('hub.launch.loopgate.description'),
+      g: this.i18n.list('hub.launch.loopgate.tags'),
+      f: 'https://loopgate.sylux.com.br',
+    },
+  ]);
+
+  protected readonly products = computed<readonly HubProduct[]>(() => [
     {
       n: '01',
       name: 'Pulse',
-      what: 'CRM',
-      who: 'Times comerciais, SDRs e atendimento',
-      d: 'Funil, WhatsApp e automação de vendas num só lugar. Leads chegam do tráfego já qualificados pela IA, com histórico, score e próxima ação sugerida.',
-      g: ['Funil', 'WhatsApp', 'Score por IA'],
+      what: this.t('hub.product.pulse.what'),
+      who: this.t('hub.product.pulse.who'),
+      d: this.t('hub.product.pulse.description'),
+      g: this.i18n.list('hub.product.pulse.tags'),
       f: PAGE_PATH.orbit,
     },
     {
       n: '02',
       name: 'Atlas',
-      what: 'ERP',
-      who: 'Empresas que precisam de fiscal, compras e vendas integrados',
-      d: 'Compras, vendas, fiscal e contabilidade conversando entre si. Emissão de notas, conciliação e relatórios em tempo real, moldados ao seu processo.',
-      g: ['Fiscal', 'NF-e', 'Sob medida'],
+      what: this.t('hub.product.atlas.what'),
+      who: this.t('hub.product.atlas.who'),
+      d: this.t('hub.product.atlas.description'),
+      g: this.i18n.list('hub.product.atlas.tags'),
       f: PAGE_PATH.paper,
     },
     {
       n: '03',
       name: 'Forge',
-      what: 'MRP',
-      who: 'Indústrias, fábricas e manufatura sob encomenda',
-      d: 'Planejamento de produção, ordens, insumos e capacidade. Calcula o que comprar, quando produzir e onde está o gargalo antes de ele parar a linha.',
-      g: ['Produção', 'Ordens', 'Insumos'],
+      what: this.t('hub.product.forge.what'),
+      who: this.t('hub.product.forge.who'),
+      d: this.t('hub.product.forge.description'),
+      g: this.i18n.list('hub.product.forge.tags'),
       f: PAGE_PATH.grid,
     },
     {
       n: '04',
-      name: 'Loop',
-      what: 'BPM',
-      who: 'Operações, qualidade e áreas com processo repetitivo',
-      d: 'Desenho, automação e acompanhamento de processos. Cada etapa com dono, prazo e aprovação, sem planilha paralela e sem cobrança por e-mail.',
-      g: ['Processos', 'Aprovações', 'SLA'],
-      f: null,
-    },
-    {
-      n: '05',
-      name: 'Beacon',
-      what: 'Gestor de tráfego',
-      who: 'Negócios que investem em Meta, Google e TikTok Ads',
-      d: 'Gestão de tráfego pago operada com IA. Campanhas, criativos e orçamento ajustados todo dia para custo por lead cair e a receita subir.',
-      g: ['Meta Ads', 'Google Ads', 'IA'],
-      f: null,
-    },
-    {
-      n: '06',
       name: 'Lens',
-      what: 'Auditoria financeira',
-      who: 'CFOs, controllers, contadores e sócios',
-      d: 'Varredura de lançamentos, conciliação e desvios. A IA cruza extrato, notas e razão e aponta onde o dinheiro está vazando, com evidência.',
-      g: ['Conciliação', 'Desvios', 'Evidências'],
+      what: this.t('hub.product.lens.what'),
+      who: this.t('hub.product.lens.who'),
+      d: this.t('hub.product.lens.description'),
+      g: this.i18n.list('hub.product.lens.tags'),
       f: PAGE_PATH.flux,
     },
     {
-      n: '07',
-      name: 'Nexus',
-      what: 'Página de links e cartão digital',
-      who: 'Profissionais, criadores, clínicas e marcas',
-      d: 'Toda a sua presença num link só: redes, WhatsApp, catálogo, agenda e pagamentos. Página própria, métricas de clique e domínio personalizado.',
-      g: ['Link único', 'Métricas', 'Domínio próprio'],
-      f: null,
-    },
-    {
-      n: '08',
-      name: 'Gate',
-      what: 'Credenciador de eventos',
-      who: 'Produtores de eventos, congressos e feiras',
-      d: 'Credenciamento, check-in por QR e controle de acesso em tempo real. Crachá impresso na hora, filas curtas e relatório de presença ao vivo.',
-      g: ['QR Code', 'Check-in', 'Crachás'],
-      f: null,
-    },
-    {
-      n: '09',
-      name: 'Blast',
-      what: 'Disparador de WhatsApp',
-      who: 'Marketing, vendas e cobrança',
-      d: 'Disparos em massa com segmentação, variáveis e fila inteligente. Mensagens que chegam, respostas que caem no CRM e número protegido de bloqueio.',
-      g: ['Massa', 'Segmentação', 'Anti-bloqueio'],
-      f: null,
-    },
-    {
-      n: '10',
-      name: 'Pass',
-      what: 'Bilheteria digital',
-      who: 'Produtores, casas de show e eventos pagos',
-      d: 'Venda de ingressos, pagamentos e repasse num fluxo só. Lotes, cupons, taxas transparentes e ingresso no celular validado pelo Gate.',
-      g: ['Ingressos', 'Pagamentos', 'Lotes'],
-      f: null,
-    },
-    {
-      n: '11',
+      n: '05',
       name: 'Slot',
-      what: 'Sistema de agendamento',
-      who: 'Clínicas, salões, consultórios e prestadores de serviço',
-      d: 'Agenda online com confirmação automática pelo WhatsApp, lembretes, encaixes e controle de faltas. O cliente marca sozinho, você só atende.',
-      g: ['Agenda', 'Lembretes', 'Confirmação'],
+      what: this.t('hub.product.slot.what'),
+      who: this.t('hub.product.slot.who'),
+      d: this.t('hub.product.slot.description'),
+      g: this.i18n.list('hub.product.slot.tags'),
       f: PAGE_PATH.echo,
     },
-  ];
+  ]);
 
   protected open = -1;
 
@@ -160,9 +163,11 @@ export class Hub implements AfterViewInit, OnDestroy {
     this.rt.td.on<PointerEvent>(document, 'pointerdown', (e) => {
       if (!(e.target as Element).closest('.pill')) this.open = -1;
     });
+    $$('.novo').forEach((el) => el.classList.add('fechado'));
     gsap.set('#pt i', { scaleY: 1, transformOrigin: 'top' });
     gsap.set('#ptT', { opacity: 1, letterSpacing: '.45em' });
     this.rt.whenLoaded(() => this.reveal());
+    this.rt.onRestore(() => this.resetTrans());
   }
 
   ngOnDestroy(): void {
@@ -170,7 +175,7 @@ export class Hub implements AfterViewInit, OnDestroy {
   }
 
   protected tap(i: number, e: Event): void {
-    const p = this.products[i];
+    const p = this.products()[i];
     if (p.f && (e.target as Element).closest('.popen')) {
       e.preventDefault();
       this.go(p.f);
@@ -299,7 +304,7 @@ export class Hub implements AfterViewInit, OnDestroy {
 
   private magnetic(): void {
     if (!this.hover.matches) return;
-    $$('.pill').forEach((pill) => {
+    $$('.pill, .novo').forEach((pill) => {
       const tx = gsap.quickTo(pill, 'x', { duration: 0.6, ease: 'power3.out' });
       const ty = gsap.quickTo(pill, 'y', { duration: 0.6, ease: 'power3.out' });
       this.rt.td.on<MouseEvent>(pill, 'mousemove', (e) => {
@@ -308,8 +313,9 @@ export class Hub implements AfterViewInit, OnDestroy {
           py = e.clientY - r.top;
         pill.style.setProperty('--mx', `${px}px`);
         pill.style.setProperty('--my', `${py}px`);
-        tx((px - r.width / 2) * 0.05);
-        ty((py - r.height / 2) * 0.08);
+        const forca = pill.classList.contains('novo') ? 0.6 : 1;
+        tx((px - r.width / 2) * 0.05 * forca);
+        ty((py - r.height / 2) * 0.08 * forca);
       });
       this.rt.td.on(pill, 'mouseleave', () => {
         gsap.to(pill, { x: 0, y: 0, duration: 1.1, ease: 'elastic.out(1,.55)' });
@@ -319,7 +325,7 @@ export class Hub implements AfterViewInit, OnDestroy {
 
   private keyboard(): void {
     this.rt.td.on<KeyboardEvent>(window, 'keydown', (e) => {
-      const n = this.products.length;
+      const n = this.products().length;
       if (
         e.key === 'ArrowDown' ||
         e.key === 'ArrowRight' ||
@@ -333,13 +339,13 @@ export class Hub implements AfterViewInit, OnDestroy {
       }
       if (e.key === 'Escape') this.open = -1;
       if (e.key === 'Enter' && this.open >= 0) {
-        const f = this.products[this.open].f;
+        const f = this.products()[this.open].f;
         if (f) this.go(f);
       }
     });
   }
 
-  private go(href: string): void {
+  protected go(href: string): void {
     gsap
       .timeline({ onComplete: () => this.rt.go(href) })
       .to('#pt i', { scaleY: 1, duration: 0.7, stagger: 0.055, ease: 'expo.inOut' })
@@ -350,6 +356,12 @@ export class Hub implements AfterViewInit, OnDestroy {
         { letterSpacing: '.45em', duration: 0.7, ease: 'power2.out' },
         '<',
       );
+  }
+
+  private resetTrans(): void {
+    gsap.killTweensOf(['#pt i', '#ptT']);
+    gsap.set('#pt i', { scaleY: 0, transformOrigin: 'bottom' });
+    gsap.set('#ptT', { opacity: 0, letterSpacing: '.3em' });
   }
 
   private reveal(): void {
@@ -370,7 +382,32 @@ export class Hub implements AfterViewInit, OnDestroy {
       .to('.hero .ln i', { y: 0, duration: 1.4, stagger: 0.11, ease: 'expo.out' }, 0.25)
       .to('#heroP', { opacity: 1, duration: 1, ease: 'power2.out' }, '-=.85')
       .from('#heroP', { y: 22, duration: 1.1, ease: 'expo.out' }, '<')
-      .to('.pills-head', { opacity: 1, duration: 0.8 }, '-=.6')
+      .to('.novos-head', { opacity: 1, duration: 0.8 }, '-=.6')
+      .from('.novos-head', { y: 14, duration: 0.9, ease: 'expo.out' }, '<')
+      .to('.novo-wrap', { opacity: 1, duration: 0.9, stagger: 0.12, ease: 'expo.out' }, '-=.5')
+      .from(
+        '.novo-wrap',
+        { y: 46, scale: 0.94, duration: 1.4, stagger: 0.12, ease: 'elastic.out(1,.72)' },
+        '<',
+      )
+      .add(() => this.abreCartoes(), '<')
+      .from(
+        '.novo-nome i',
+        { yPercent: 125, opacity: 0, duration: 0.95, stagger: 0.028, ease: 'expo.out' },
+        '-=1',
+      )
+      .from(
+        '.novo-what, .novo-d, .novo-tags, .novo-go',
+        { opacity: 0, y: 16, duration: 0.8, stagger: 0.05, ease: 'expo.out' },
+        '-=.9',
+      )
+      .from(
+        '.novo-marca',
+        { opacity: 0, scale: 0.72, duration: 1.1, stagger: 0.12, ease: 'elastic.out(1,.7)' },
+        '-=1.1',
+      )
+      .add(() => this.brilho(), '-=.7')
+      .to('.pills-head', { opacity: 1, duration: 0.8 }, '-=.4')
       .from('.pills-head', { y: 14, duration: 0.9, ease: 'expo.out' }, '<')
       .to(
         '.pill-wrap',
@@ -400,9 +437,34 @@ export class Hub implements AfterViewInit, OnDestroy {
     });
   }
 
+  private abreCartoes(): void {
+    $$('.novo').forEach((el, i) => {
+      this.rt.td.timeout(() => el.classList.remove('fechado'), i * 120);
+    });
+  }
+
+  private brilho(): void {
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    $$('.novo-brilho').forEach((b, i) => {
+      gsap.fromTo(
+        b,
+        { left: '-55%', opacity: 0 },
+        {
+          left: '115%',
+          opacity: 1,
+          duration: 1.6,
+          delay: i * 0.22,
+          ease: 'power2.inOut',
+          repeat: -1,
+          repeatDelay: 5.2,
+        },
+      );
+    });
+  }
+
   private float(): void {
     if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
-    $$('.pill-wrap').forEach((w) => {
+    $$('.pill-wrap, .novo-wrap').forEach((w) => {
       gsap.to(w, {
         y: rnd(-4, 4),
         rotation: rnd(-0.35, 0.35),

@@ -1,0 +1,19 @@
+<header class="head" #head>
+  <div class="head__text">
+    @if (eyebrow()) {
+      <p class="head__eyebrow" data-reveal>{{ eyebrow() }}</p>
+    }
+    <h1 class="head__title" data-reveal>{{ title() }}</h1>
+    @if (subtitle()) {
+      <p class="head__subtitle" data-reveal>{{ subtitle() }}</p>
+    }
+  </div>
+
+  <div class="head__actions" data-reveal>
+    <ng-content select="[hub-page-actions]" />
+  </div>
+</header>
+
+<div class="body">
+  <ng-content />
+</div>

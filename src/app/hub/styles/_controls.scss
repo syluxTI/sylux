@@ -1,0 +1,104 @@
+@use 'mixins' as m;
+
+.hub {
+  .hub-input {
+    display: block;
+    width: 100%;
+    padding: 10px 13px;
+    border-radius: var(--r-md);
+    border: var(--hair) solid var(--line);
+    background: var(--surface-raise);
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: var(--fs-body);
+    line-height: 1.45;
+    transition:
+      border-color var(--d-color) var(--ease),
+      background var(--d-color) var(--ease),
+      box-shadow var(--d-color) var(--ease);
+    @include m.focus-ring(0);
+
+    &:hover:not(:disabled) {
+      border-color: var(--line-strong);
+    }
+
+    &:focus {
+      border-color: var(--p2);
+      background: var(--surface-hover);
+    }
+
+    &::placeholder {
+      color: var(--text-3);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+    }
+
+    &[aria-invalid='true'] {
+      border-color: rgba(232, 80, 58, 0.55);
+    }
+
+    &[type='search'],
+    &[inputmode='numeric'],
+    &[type='number'] {
+      font-family: var(--font-mono);
+      font-size: var(--fs-mono-lg);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  textarea.hub-input {
+    min-height: 88px;
+    resize: vertical;
+    @include m.scrollbar;
+  }
+
+  .hub-select {
+    display: block;
+    width: 100%;
+    padding: 10px 34px 10px 13px;
+    border-radius: var(--r-md);
+    border: var(--hair) solid var(--line);
+    background-color: var(--surface-raise);
+    background-image: linear-gradient(45deg, transparent 50%, var(--p2) 50%),
+      linear-gradient(135deg, var(--p2) 50%, transparent 50%);
+    background-position:
+      calc(100% - 18px) calc(50% - 1px),
+      calc(100% - 13px) calc(50% - 1px);
+    background-size:
+      5px 5px,
+      5px 5px;
+    background-repeat: no-repeat;
+    color: var(--text);
+    font-family: var(--font-ui);
+    font-size: var(--fs-body);
+    line-height: 1.45;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+    transition:
+      border-color var(--d-color) var(--ease),
+      background-color var(--d-color) var(--ease);
+    @include m.focus-ring(0);
+
+    &:hover:not(:disabled) {
+      border-color: var(--line-strong);
+    }
+
+    &:focus {
+      border-color: var(--p2);
+      background-color: var(--surface-hover);
+    }
+
+    &:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    option {
+      background: var(--ink-2);
+      color: var(--paper);
+    }
+  }
+}

@@ -1,0 +1,39 @@
+@use '../../styles/mixins' as m;
+
+:host {
+  display: block;
+  position: relative;
+}
+
+.settings__nav {
+  position: relative;
+  padding-bottom: var(--sp-2);
+  margin-bottom: var(--sp-5);
+}
+
+.settings__sweep {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: var(--hair);
+  transform-origin: left center;
+  background: linear-gradient(90deg, var(--paper), transparent);
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.settings__warn {
+  @include m.panel-flat(var(--r-md));
+  padding: var(--sp-3) var(--sp-4);
+  margin: 0 0 var(--sp-5);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-2);
+  border-color: color-mix(in srgb, var(--warn) 42%, transparent);
+
+  strong {
+    color: var(--text);
+    font-weight: var(--fw-medium);
+  }
+}

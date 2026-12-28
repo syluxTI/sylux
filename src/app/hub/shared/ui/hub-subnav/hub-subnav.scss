@@ -1,0 +1,54 @@
+@use '../../../styles/mixins' as m;
+
+:host {
+  display: block;
+  min-width: 0;
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  overflow-x: auto;
+  padding-bottom: var(--sp-2);
+  @include m.line(bottom);
+  @include m.scrollbar(4px);
+}
+
+.item {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  padding: 7px 13px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-regular);
+  color: var(--text-3);
+  white-space: nowrap;
+  transition:
+    color var(--d-color) var(--ease),
+    background var(--d-color) var(--ease);
+  @include m.focus-ring;
+}
+
+.item:hover {
+  color: var(--text-2);
+  background: var(--surface-hover);
+}
+
+.item.is-active {
+  color: var(--text);
+  background: transparent;
+}
+
+.indicator {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: var(--bar);
+  border-radius: var(--r-hair);
+  background: var(--paper);
+  opacity: 0;
+  pointer-events: none;
+}

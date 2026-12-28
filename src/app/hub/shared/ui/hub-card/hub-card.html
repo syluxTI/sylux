@@ -1,0 +1,23 @@
+@if (title() || subtitle()) {
+  <header class="head">
+    <div class="head__text">
+      @if (title()) {
+        <h3 class="head__title">{{ title() }}</h3>
+      }
+      @if (subtitle()) {
+        <p class="head__subtitle">{{ subtitle() }}</p>
+      }
+    </div>
+    <div class="head__actions">
+      <ng-content select="[hub-card-actions]" />
+    </div>
+  </header>
+}
+
+<div class="body">
+  <ng-content />
+</div>
+
+<div class="foot">
+  <ng-content select="[hub-card-footer]" />
+</div>

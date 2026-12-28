@@ -1,0 +1,121 @@
+@use '../../../styles/mixins' as m;
+
+:host {
+  position: fixed;
+  right: var(--gutter);
+  bottom: var(--gutter);
+  z-index: var(--z-toast);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--sp-2);
+  width: min(380px, calc(100vw - var(--gutter) * 2));
+  pointer-events: none;
+}
+
+:host:not(:has(*)) {
+  display: none;
+}
+
+.clear {
+  pointer-events: auto;
+  padding: 4px 10px;
+  border-radius: var(--r-pill);
+  border: var(--hair) solid var(--line);
+  background: var(--ink-2);
+  cursor: pointer;
+  @include m.label(var(--fs-label), var(--tr-micro), var(--text-3));
+  @include m.focus-ring;
+}
+
+.clear:hover {
+  color: var(--text);
+}
+
+.toast {
+  --toast-tone: var(--p2);
+
+  pointer-events: auto;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: start;
+  gap: var(--sp-3);
+  width: 100%;
+  padding: var(--sp-3) var(--sp-4);
+  border-radius: var(--r-md);
+  border: var(--hair) solid var(--line);
+  background: var(--ink-2);
+  box-shadow: var(--shadow-float);
+}
+
+.toast[data-tone='success'] {
+  --toast-tone: var(--ok);
+}
+
+.toast[data-tone='warning'] {
+  --toast-tone: var(--warn);
+}
+
+.toast[data-tone='danger'] {
+  --toast-tone: var(--hot);
+}
+
+.toast[data-tone='info'] {
+  --toast-tone: var(--cold);
+}
+
+.toast__mark {
+  @include m.dot(7px, var(--toast-tone));
+  margin-top: 5px;
+}
+
+.toast__text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.toast__title {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  letter-spacing: var(--tr-tight);
+  color: var(--text);
+}
+
+.toast__detail {
+  font-size: var(--fs-micro);
+  line-height: 1.5;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.toast__close {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: var(--r-circle);
+  border: var(--hair) solid transparent;
+  color: var(--text-3);
+  cursor: pointer;
+  transition:
+    color var(--d-color) var(--ease),
+    border-color var(--d-color) var(--ease);
+  @include m.focus-ring;
+}
+
+.toast__close:hover {
+  color: var(--text);
+  border-color: var(--line);
+}
+
+.toast__close svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+}

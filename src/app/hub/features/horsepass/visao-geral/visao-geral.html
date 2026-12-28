@@ -1,0 +1,187 @@
+<hub-page
+  eyebrow="HorsePass"
+  title="Visão geral"
+  subtitle="Credenciamento, validação e recebimentos do evento, direto da API do HorsePass."
+>
+  <ng-container hub-page-actions>
+    <button hub-button variant="line" size="sm" type="button" (click)="res.reload()">
+      Atualizar
+    </button>
+  </ng-container>
+
+  <hub-toolbar>
+    <ng-container hub-toolbar-start>
+      <hub-status-pill
+        [state]="integration().state"
+        [detail]="integration().detail ?? ''"
+        [latencyMs]="integration().latencyMs"
+        label="Integração HorsePass"
+      />
+    </ng-container>
+    <ng-container hub-toolbar-end>
+      @if (periodLabel()) {
+        <span class="hp-chip">{{ periodLabel() }}</span>
+      }
+      @if (overview()?.generatedAt; as generatedAt) {
+        <span class="hp-stamp">Apurado em {{ generatedAt | hubDateTime: true }}</span>
+      }
+    </ng-container>
+  </hub-toolbar>
+
+  <hub-state
+    label="a visão geral do HorsePass"
+    [state]="res.state()"
+    [error]="res.error()"
+    [empty]="vazio()"
+    emptyTitle="Nenhum evento publicado"
+    emptyDetail="A API do HorsePass respondeu sem evento, credenciamento ou recebimento para este período."
+    (retry)="res.reload()"
+  >
+    @if (overview(); as data) {
+      <div class="hp-stack">
+        @if (data.event; as evento) {
+          <hub-card
+            data-hp-reveal
+            [title]="evento.name"
+            [subtitle]="evento.venue ?? 'Local não informado'"
+          >
+            <ng-container hub-card-actions>
+              <span class="hp-chip">{{ eventStatusLabel() }}</span>
+            </ng-container>
+
+            <dl class="hp-facts">
+              <div class="hp-facts__item">
+                <dt>Início</dt>
+                <dd>{{ evento.startsAt | hubDateTime }}</dd>
+              </div>
+              <div class="hp-facts__item">
+                <dt>Término</dt>
+                <dd>{{ evento.endsAt | hubDateTime }}</dd>
+              </div>
+              <div class="hp-facts__item">
+                <dt>Fuso do evento</dt>
+                <dd class="hp-mono">{{ evento.timezone }}</dd>
+              </div>
+              <div class="hp-facts__item">
+                <dt>Dias</dt>
+                <dd class="hp-mono">{{ evento.days.length }}</dd>
+              </div>
+              @if (evento.today; as hoje) {
+                <div class="hp-facts__item">
+                  <dt>Hoje</dt>
+                  <dd class="hp-mono">
+                    {{ hoje.date }}
+                    @if (hoje.isLive) {
+                      <span class="hp-chip hp-chip--live">Evento ao vivo</span>
+                    }
+                  </dd>
+                </div>
+              }
+            </dl>
+          </hub-card>
+        }
+
+        <section class="hp-metrics" data-hp-reveal aria-label="Credenciamento">
+          <hub-metric
+            label="Presentes"
+            hint="Participantes com check-in aprovado"
+            [value]="data.checkins?.present ?? null"
+          />
+          <hub-metric
+            label="Público esperado"
+            [value]="data.checkins?.expected ?? null"
+          />
+          <hub-metric
+            label="Leitura por QR"
+            unit="%"
+            [decimals]="1"
+            [value]="qrPercent()"
+          />
+          <hub-metric
+            label="Resolvido no manual"
+            unit="%"
+            [decimals]="1"
+            [value]="manualPercent()"
+          />
+        </section>
+
+        <hub-card
+          data-hp-reveal
+          title="Recebimentos confirmados pelo backend"
+          subtitle="Valores em reais, apurados e totalizados pela API do HorsePass."
+        >
+          <section class="hp-metrics hp-metrics--money" aria-label="Recebimentos">
+            <hub-metric
+              label="Vendas pagas"
+              hint="Pedidos aprovados no período"
+              [value]="paidAmount()"
+            />
+            <hub-metric
+              label="Fechado aguardando caixa"
+              [hint]="awaitingHint()"
+              [value]="awaitingAmount()"
+            />
+            <hub-metric
+              label="Venda sem credenciamento"
+              hint="Pedidos pagos sem vendedor"
+              [value]="directAmount()"
+            />
+            <hub-metric
+              label="Itens pagos"
+              [value]="data.sales?.paidItems ?? null"
+            />
+          </section>
+
+          <ng-container hub-card-footer>
+            <p class="hp-note">
+              Nenhum total desta tela é somado no navegador: todos vêm apurados da API. Quando a API
+              não envia um total, ele aparece como indisponível.
+            </p>
+          </ng-container>
+        </hub-card>
+
+        @if (data.goal; as meta) {
+          <hub-card data-hp-reveal title="Meta do evento" subtitle="Base paga e aprovada.">
+            <section class="hp-metrics hp-metrics--money" aria-label="Meta">
+              <hub-metric label="Pago na janela" [value]="goalPaidAmount()" />
+              <hub-metric label="Último marco" [value]="goalTargetAmount()" />
+              <hub-metric label="Pedidos pagos" [value]="meta.paidOrders" />
+              <hub-metric label="Itens pagos" [value]="meta.paidItems" />
+            </section>
+
+            @if (meta.milestones.length > 0) {
+              <ul class="hp-milestones">
+                @for (marco of meta.milestones; track marco.id) {
+                  <li class="hp-milestones__item" [attr.data-reached]="marco.reachedAt ? '' : null">
+                    <span class="hp-milestones__prize">{{ marco.prize }}</span>
+                    <span class="hp-mono">{{ marco.amountCents | hpCents }}</span>
+                    <span class="hp-milestones__when">
+                      @if (marco.reachedAt) {
+                        batido em {{ marco.reachedAt | hubDateTime }}
+                      } @else {
+                        ainda não batido
+                      }
+                    </span>
+                  </li>
+                }
+              </ul>
+            }
+
+            <ng-container hub-card-footer>
+              <p class="hp-note">Atualizado em {{ meta.updatedAt | hubDateTime: true }}</p>
+            </ng-container>
+          </hub-card>
+        }
+
+        @if (arrivals().length > 0) {
+          <hub-card data-hp-reveal title="Chegada do público" subtitle="Check-ins aprovados por hora.">
+            <hub-sparkline [points]="arrivals()" [height]="72" tone="cold" />
+            @if (data.checkins?.peakHour !== null && data.checkins?.peakHour !== undefined) {
+              <p class="hp-note">Pico a partir das {{ data.checkins?.peakHour }}h.</p>
+            }
+          </hub-card>
+        }
+      </div>
+    }
+  </hub-state>
+</hub-page>

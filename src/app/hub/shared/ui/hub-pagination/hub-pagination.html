@@ -1,0 +1,42 @@
+<p class="range">{{ rangeText() }}</p>
+
+<div class="controls">
+  <label class="size">
+    <span class="size__label">por página</span>
+    <select hubSelect class="size__select" (change)="changeSize($event)">
+      @for (size of sizes; track size) {
+        <option [value]="size" [selected]="size === pageSize()">{{ size }}</option>
+      }
+    </select>
+  </label>
+
+  <div class="nav">
+    <button
+      hub-button
+      variant="line"
+      size="sm"
+      type="button"
+      aria-label="Página anterior"
+      [disabled]="!canPrev()"
+      (click)="goTo(page() - 1)"
+    >
+      Anterior
+    </button>
+
+    @if (pageText()) {
+      <span class="nav__page">{{ pageText() }}</span>
+    }
+
+    <button
+      hub-button
+      variant="line"
+      size="sm"
+      type="button"
+      aria-label="Próxima página"
+      [disabled]="!canNext()"
+      (click)="goTo(page() + 1)"
+    >
+      Próxima
+    </button>
+  </div>
+</div>

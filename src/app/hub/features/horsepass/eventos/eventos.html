@@ -1,0 +1,138 @@
+<hub-page
+  eyebrow="HorsePass"
+  title="Eventos"
+  subtitle="Eventos credenciados pelo HorsePass, com a busca e os filtros resolvidos no servidor."
+>
+  <ng-container hub-page-actions>
+    <button hub-button variant="line" size="sm" type="button" (click)="res.reload()">
+      Atualizar
+    </button>
+  </ng-container>
+
+  <hub-toolbar>
+    <ng-container hub-toolbar-start>
+      <hub-field label="Buscar" hint="Nome ou identificador do evento" for="hp-eventos-busca">
+        <input
+          hubInput
+          #busca
+          id="hp-eventos-busca"
+          type="search"
+          autocomplete="off"
+          placeholder="Nome do evento"
+          [value]="searchInput()"
+          (input)="searchInput.set(busca.value)"
+        />
+      </hub-field>
+
+      <hub-field label="Situação" for="hp-eventos-status">
+        <select
+          hubSelect
+          #filtroStatus
+          id="hp-eventos-status"
+          [value]="current().status ?? ''"
+          (change)="onStatus(filtroStatus.value)"
+        >
+          <option value="">Todas</option>
+          @for (status of statusOptions; track status) {
+            <option [value]="status">{{ statusLabels[status] }}</option>
+          }
+        </select>
+      </hub-field>
+    </ng-container>
+
+    <ng-container hub-toolbar-end>
+      <button hub-button variant="ghost" size="sm" type="button" (click)="clear()">Limpar</button>
+    </ng-container>
+  </hub-toolbar>
+
+  <hub-state
+    label="os eventos do HorsePass"
+    [state]="res.state()"
+    [error]="res.error()"
+    [empty]="vazio()"
+    [skeletonRows]="6"
+    emptyTitle="Nenhum evento encontrado"
+    emptyDetail="A API do HorsePass não retornou eventos para a busca e os filtros atuais."
+    (retry)="res.reload()"
+  >
+    @if (page(); as lista) {
+      <div class="hp-stack">
+        <hub-table [sticky]="true">
+          <table>
+            <caption class="sr">Eventos do HorsePass</caption>
+            <thead>
+              <tr>
+                <th scope="col">Evento</th>
+                <th scope="col">Situação</th>
+                <th scope="col">Período</th>
+                <th scope="col" class="is-amount">Ingressos</th>
+                <th scope="col" class="is-amount">Credenciados</th>
+                <th scope="col" class="is-amount">Presentes hoje</th>
+                <th scope="col"><span class="sr">Detalhe</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (evento of lista.items; track evento.id) {
+                <tr data-hp-row>
+                  <td class="is-key">
+                    <a
+                      class="hp-link"
+                      [routerLink]="['..', 'eventos', evento.id]"
+                      [attr.aria-label]="'Abrir ' + evento.name"
+                    >
+                      {{ evento.name }}
+                    </a>
+                    <span class="hp-sub">{{ evento.venue ?? 'Local não informado' }}</span>
+                  </td>
+                  <td>
+                    <span class="hp-chip">{{ statusLabels[evento.status] }}</span>
+                    @if (evento.today?.isLive) {
+                      <span class="hp-chip hp-chip--live">Ao vivo</span>
+                    }
+                  </td>
+                  <td class="hp-mono">
+                    {{ evento.startsAt | hubDateTime }} — {{ evento.endsAt | hubDateTime }}
+                  </td>
+                  <td class="is-amount">
+                    @if (evento.ticketCount === null) {
+                      <span class="hp-unavailable">indisponível</span>
+                    } @else {
+                      {{ evento.ticketCount }}
+                    }
+                  </td>
+                  <td class="is-amount">
+                    @if (evento.validatedCount === null) {
+                      <span class="hp-unavailable">indisponível</span>
+                    } @else {
+                      {{ evento.validatedCount }}
+                    }
+                  </td>
+                  <td class="is-amount">
+                    @if (evento.presentToday === null) {
+                      <span class="hp-unavailable">indisponível</span>
+                    } @else {
+                      {{ evento.presentToday }}
+                    }
+                  </td>
+                  <td>
+                    <a hub-button variant="ghost" size="sm" [routerLink]="['..', 'eventos', evento.id]">
+                      Abrir
+                    </a>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </hub-table>
+
+        <hub-pagination
+          [page]="lista.page"
+          [pageSize]="lista.pageSize"
+          [total]="lista.total"
+          (pageChange)="onPage($event)"
+          (pageSizeChange)="onPageSize($event)"
+        />
+      </div>
+    }
+  </hub-state>
+</hub-page>

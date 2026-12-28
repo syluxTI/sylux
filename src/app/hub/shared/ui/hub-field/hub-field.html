@@ -1,0 +1,17 @@
+<label class="lab" [attr.for]="for() || null">
+  <span class="lab__text">{{ label() }}</span>
+  @if (required()) {
+    <span class="lab__req" aria-hidden="true">*</span>
+    <span class="sr">obrigatório</span>
+  }
+</label>
+
+<div class="control">
+  <ng-content />
+</div>
+
+@if (error()) {
+  <p class="msg msg--error" role="alert">{{ error() }}</p>
+} @else if (hint()) {
+  <p class="msg msg--hint">{{ hint() }}</p>
+}

@@ -1,0 +1,75 @@
+@use '../../../styles/mixins' as m;
+
+:host {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  max-width: 100%;
+  padding: 4px 9px;
+  border-radius: var(--r-xs);
+  border: var(--hair) solid var(--line);
+  background: transparent;
+  color: var(--text-2);
+  cursor: pointer;
+  transition:
+    border-color var(--d-color) var(--ease),
+    color var(--d-color) var(--ease),
+    background var(--d-color) var(--ease);
+  @include m.focus-ring;
+}
+
+.btn:hover {
+  border-color: var(--line-strong);
+  color: var(--text);
+  background: var(--surface-hover);
+}
+
+.btn__text {
+  @include m.mono(var(--fs-mono-sm), inherit);
+  @include m.truncate;
+}
+
+.btn__mark {
+  display: grid;
+  place-items: center;
+  width: 12px;
+  height: 12px;
+  flex: none;
+}
+
+.btn__icon {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.1;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+:host([data-status='done']) .btn {
+  color: var(--ok);
+  border-color: rgba(28, 127, 78, 0.45);
+}
+
+:host([data-status='failed']) .btn,
+:host([data-status='unsupported']) .btn {
+  color: var(--warn);
+  border-color: rgba(154, 107, 18, 0.45);
+}
+
+.feedback {
+  @include m.label(var(--fs-label), var(--tr-micro), var(--text-3));
+}
+
+.feedback:empty {
+  display: none;
+}

@@ -1,0 +1,53 @@
+@use '../../../styles/mixins' as m;
+
+:host {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+  padding-top: var(--sp-3);
+  @include m.line(top);
+}
+
+.range {
+  @include m.mono(var(--fs-mono-sm), var(--text-3));
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+}
+
+.size {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.size__label {
+  @include m.label(var(--fs-label), var(--tr-micro), var(--text-3));
+}
+
+.size__select {
+  width: auto;
+  min-width: 74px;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  font-family: var(--font-mono);
+  font-size: var(--fs-mono-sm);
+}
+
+.nav {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.nav__page {
+  @include m.mono(var(--fs-mono-sm), var(--text-2));
+  min-width: 68px;
+  text-align: center;
+}

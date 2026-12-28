@@ -1,0 +1,183 @@
+@mixin base {
+  :host {
+    display: block;
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .mono {
+    font-family: var(--font-mono, monospace);
+    font-size: var(--fs-mono, 0.75rem);
+    font-variant-numeric: tabular-nums;
+    color: var(--text, #f0eee6);
+  }
+
+  .num {
+    text-align: right;
+    font-family: var(--font-mono, monospace);
+    font-size: var(--fs-mono, 0.75rem);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .actions {
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .lg-label {
+    font-family: var(--font-label, inherit);
+    font-size: var(--fs-label, 0.625rem);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--text-3, rgba(240, 238, 230, 0.3));
+  }
+
+  .lg-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+    min-width: 0;
+
+    &--grow {
+      flex: 1 1 18rem;
+    }
+  }
+
+  .lg-count {
+    font-family: var(--font-mono, monospace);
+    font-size: var(--fs-mono-sm, 0.6875rem);
+    font-variant-numeric: tabular-nums;
+    color: var(--text-3, rgba(240, 238, 230, 0.3));
+  }
+
+  .lg-none {
+    margin: 0.5rem 0 0;
+    font-size: var(--fs-sm, 0.8125rem);
+    color: var(--text-3, rgba(240, 238, 230, 0.3));
+  }
+
+  .lg-who {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .lg-who__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .lg-who__name {
+    overflow: hidden;
+    font-size: var(--fs-sm, 0.8125rem);
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text, #f0eee6);
+  }
+
+  a.lg-who:hover .lg-who__name,
+  a.lg-who:focus-visible .lg-who__name {
+    text-decoration: underline;
+  }
+
+  .lg-who__sub {
+    overflow: hidden;
+    font-family: var(--font-mono, monospace);
+    font-size: var(--fs-mono-sm, 0.6875rem);
+    font-weight: 400;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text-3, rgba(240, 238, 230, 0.3));
+  }
+
+  .lg-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.15rem 0.55rem;
+    border: 1px solid var(--line, rgba(240, 238, 230, 0.13));
+    border-radius: 999px;
+    font-family: var(--font-label, inherit);
+    font-size: var(--fs-label, 0.625rem);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--text-3, rgba(240, 238, 230, 0.3));
+
+    &::before {
+      content: '';
+      width: 0.4rem;
+      height: 0.4rem;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    &[data-tone='ok'] {
+      border-color: color-mix(in srgb, var(--ok, #1c7f4e) 60%, transparent);
+      color: var(--text, #f0eee6);
+
+      &::before {
+        background: #39c27d;
+      }
+    }
+
+    &[data-tone='hot'] {
+      border-color: color-mix(in srgb, var(--hot, #e8503a) 60%, transparent);
+      color: var(--text, #f0eee6);
+
+      &::before {
+        background: var(--hot, #e8503a);
+      }
+    }
+  }
+
+  .lg-confirm {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    padding: 0.9rem 1rem;
+    border: 1px solid color-mix(in srgb, var(--hot, #e8503a) 45%, transparent);
+    border-radius: var(--r-md, 15px);
+    background: color-mix(in srgb, var(--hot, #e8503a) 7%, transparent);
+    text-align: left;
+    white-space: normal;
+  }
+
+  .lg-confirm__title {
+    margin: 0;
+    font-size: var(--fs-sm, 0.8125rem);
+    color: var(--text, #f0eee6);
+  }
+
+  .lg-confirm__hint {
+    margin: 0;
+    font-size: var(--fs-micro, 0.6875rem);
+    color: var(--text-3, rgba(240, 238, 230, 0.3));
+
+    &[data-error] {
+      color: var(--hot, #e8503a);
+    }
+  }
+
+  .lg-confirm__row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+  }
+}

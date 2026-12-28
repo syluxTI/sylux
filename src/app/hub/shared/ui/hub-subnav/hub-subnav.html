@@ -1,0 +1,13 @@
+<nav class="bar">
+  @for (link of links(); track link.path) {
+    <a
+      class="item"
+      [routerLink]="link.path"
+      routerLinkActive="is-active"
+      #active="routerLinkActive"
+      [attr.aria-current]="active.isActive ? 'page' : null"
+      >{{ link.label }}</a
+    >
+  }
+  <span class="indicator" #indicator aria-hidden="true"></span>
+</nav>

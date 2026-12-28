@@ -1,0 +1,47 @@
+@use '../../../styles/mixins' as m;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-3);
+  padding: var(--sp-7) var(--sp-5);
+  text-align: center;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: var(--r-circle);
+  border: var(--hair) solid var(--line);
+  color: var(--text-3);
+  font-size: 15px;
+  font-weight: var(--fw-thin);
+}
+
+.title {
+  @include m.display(var(--fs-h3), var(--fw-light), var(--tr-h3), var(--lh-h3));
+  color: var(--text);
+}
+
+.detail {
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--text-3);
+  max-width: 46ch;
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-1);
+}
+
+.action:not(:has(*)) {
+  display: none;
+}

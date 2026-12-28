@@ -16,15 +16,17 @@ npm run build      # dist/sylux
 
 ## Rotas
 
-| Rota      | Página            | Arquivo original   |
-| --------- | ----------------- | ------------------ |
-| `/`       | Hub               | `index.html`       |
-| `/orbit`  | Orbit Edition     | `lp-01-orbit.html` |
-| `/paper`  | Paper Edition     | `lp-02-paper.html` |
-| `/flux`   | Flux Edition      | `lp-03-flux.html`  |
-| `/grid`   | Grid Edition      | `lp-04-grid.html`  |
-| `/echo`   | Echo Edition      | `lp-05-echo.html`  |
-| `**`      | 404 — Fora da malha | —                |
+| Rota         | Página              | Arquivo original   |
+| ------------ | ------------------- | ------------------ |
+| `/`          | Hub                 | `index.html`       |
+| `/orbit`     | Orbit Edition       | `lp-01-orbit.html` |
+| `/paper`     | Paper Edition       | `lp-02-paper.html` |
+| `/flux`      | Flux Edition        | `lp-03-flux.html`  |
+| `/grid`      | Grid Edition        | `lp-04-grid.html`  |
+| `/echo`      | Echo Edition        | `lp-05-echo.html`  |
+| `/horsepass` | HorsePass           | —                  |
+| `/aquiles`   | Aquiles             | —                  |
+| `**`         | 404 — Fora da malha | —                  |
 
 Os HTMLs originais continuam em `old/`, intactos, como referência.
 
@@ -55,7 +57,19 @@ src/
   styles.css                  apenas app-root { display: contents }
   app/
     app.ts                    <router-outlet />
-    app.routes.ts             rotas com lazy loading e title por página
+    app.routes.ts             rotas com lazy loading e chave de SEO por página
+    i18n/
+      locale.model.ts           locales suportados, direção, moeda, carga lazy do catálogo
+      country-locale.ts         país/subdivisão → idiomas, moeda, sistema de medidas
+      locale-negotiation.ts     negociação BCP-47 entre navegador e geolocalização
+      geo.service.ts            geolocalização por IP com cadeia de provedores e cache
+      i18n.service.ts           locale ativo, tradução, plural, interpolação e formatação
+      locale-format.ts          Intl memoizado (data, hora, número, moeda, unidade, lista)
+      seo.service.ts            title, metas, canonical e hreflang por rota e idioma
+      relocalize.ts             gancho para redesenhar blocos imperativos na troca de idioma
+      translate.pipe.ts         pipes t, localeDate, localeCurrency, localeNumber…
+      ui/language-switcher      seletor de idioma (RTL-ready)
+      translations/<locale>/    catálogos por página, carregados sob demanda
     core/
       dom.ts                  $, $$, lerp, clamp, rnd, rndi
       teardown.ts             registro de listeners, rAF, timers e jobs
@@ -90,6 +104,65 @@ como no original.
 
 **Limpeza.** Cada página cancela `requestAnimationFrame`, timers, listeners, ScrollTriggers, tweens,
 osciladores de áudio e o contexto WebGL em `ngOnDestroy`.
+
+## Internacionalização
+
+O site detecta o idioma do visitante e traduz toda a interface sem recarregar a página.
+
+**Como o idioma é escolhido.** A decisão segue uma ordem explícita, implementada em
+`src/app/i18n/locale-negotiation.ts`:
+
+1. `?lang=` na URL (também aceita `hl` e `locale`);
+2. escolha anterior salva em `localStorage`;
+3. **país do IP** — define o idioma;
+4. navegador, quando o país não tem nenhum idioma atendido;
+5. `pt-BR` como padrão.
+
+O país manda: navegador em português com IP no Japão abre em japonês; navegador em inglês com IP no
+Brasil abre em português. O navegador entra como desempate **dentro** dos idiomas daquele país — na
+Suíça, um navegador em francês leva a `fr-FR`; no Reino Unido, um navegador em inglês genérico leva a
+`en-GB` e não a `en-US`. Quando o país não tem idioma atendido (Rússia, Polônia), o navegador decide.
+
+**Geolocalização.** `GeoService` consulta, em cadeia, `ipwho.is`, `ipapi.co` e `api.country.is`, com
+timeout de 2,5 s por provedor, cache de 12 h em `localStorage` e falha silenciosa. A consulta roda
+**antes da primeira pintura**, com prazo de 1,2 s (`provideI18n({ waitForGeoMs })`): dentro do prazo,
+a página já abre no idioma do país, sem piscar; se estourar, abre no idioma do navegador e troca
+sozinha assim que a resposta chega — sem reload. Em visitas seguintes o cache responde na hora.
+Medido aqui: 230 ms para a resposta do `ipwho.is` numa visita nova.
+
+`respectDoNotTrack` vem **desligado** para que a detecção funcione também em navegadores com _Do Not
+Track_ ativo — a consulta devolve só país e região, sem cookie e sem identificador. Para voltar a
+respeitar o sinal, `provideI18n({ geo: { respectDoNotTrack: true } })`; nesses navegadores o idioma
+passa a vir do navegador.
+
+**Idiomas.** `pt-BR`, `en-US`, `en-GB`, `es-ES`, `fr-FR`, `de-DE`, `ja-JP` e `zh-CN`. Cada catálogo é
+um chunk lazy em `src/app/i18n/translations/<locale>/`, dividido por página. `en-GB` herda `en-US` e
+sobrescreve só o que muda.
+
+**Adaptação regional.** `Intl` cuida de data, hora (12h ou 24h conforme o país detectado), separador
+decimal e de milhar, percentual, lista, tempo relativo, unidades (métrico, imperial ou híbrido do
+Reino Unido) e moeda. Preços seguem a regra comercial: o valor e a moeda da transação continuam em
+BRL, só a apresentação é localizada.
+
+**RTL.** `html[dir]`, `html.lang` e `data-locale` são aplicados a cada troca; a UI de idioma e os
+estilos globais usam propriedades lógicas (`inset-inline`, `padding-block`, `text-align: start`), e
+`RTL_LANGUAGES` já cobre árabe, hebraico, persa e urdu para quando esses catálogos existirem.
+
+**SEO.** `SeoService` reescreve `title`, `description`, `keywords`, Open Graph, Twitter Card,
+`canonical` e os `link[hreflang]` dos oito idiomas mais `x-default` a cada rota e a cada troca de
+idioma.
+
+**No código.** Em templates, `{{ t('chave') }}`, `[innerHTML]="t('chave')"` para trechos com marcação
+e `list('chave')` para listas separadas por `|`; nos componentes, `computed()` lendo `t()`. Para blocos
+que o JavaScript redesenha (títulos divididos em caracteres, terminais, painéis), `onLocaleChange()`
+refaz o desenho quando o idioma muda. Pipes (`| t`, `| localeDate`, `| localeCurrency`…) existem para
+quem preferir.
+
+**Testes.** `src/app/i18n/*.spec.ts` verifica paridade de chaves entre os oito catálogos (respeitando
+as categorias plurais de cada idioma), marcadores de interpolação iguais, ausência de valores vazios,
+os cenários de negociação, a formatação regional e — lendo os próprios arquivos do projeto — que toda
+chave usada em template ou componente existe no catálogo e que nenhum texto em português ficou solto
+nos templates.
 
 ## Publicação
 

@@ -1,0 +1,87 @@
+@use '../../../styles/mixins' as *;
+
+:host {
+  display: block;
+}
+
+.pipes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-grid);
+}
+
+.pipes__filter {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-size: var(--fs-sm);
+  color: var(--text-2);
+  cursor: pointer;
+
+  input {
+    accent-color: var(--paper);
+    width: 14px;
+    height: 14px;
+    cursor: pointer;
+  }
+
+  &:hover {
+    color: var(--text);
+  }
+}
+
+.pipes__count {
+  @include mono(var(--fs-mono-sm), var(--text-3));
+
+  white-space: nowrap;
+}
+
+.pipes__tag {
+  @include label(var(--fs-label), var(--tr-micro), var(--text-2));
+
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border: var(--hair) solid var(--line);
+  border-radius: var(--r-pill);
+
+  &--base {
+    color: var(--cold);
+  }
+
+  &--off {
+    color: var(--warn);
+  }
+}
+
+.pipes__metrics {
+  display: grid;
+  gap: var(--gap-grid);
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  margin-bottom: var(--sp-4);
+}
+
+.pipes__caption {
+  @include label();
+
+  text-align: left;
+  padding-bottom: var(--sp-2);
+}
+
+.pipes__mono {
+  @include mono(var(--fs-mono-sm), var(--text-2));
+
+  white-space: nowrap;
+}
+
+.pipes__key {
+  color: var(--text-3);
+}
+
+.pipes__num {
+  text-align: right;
+}
+
+.pipes__foot {
+  @include mono(var(--fs-mono-sm), var(--text-3));
+}

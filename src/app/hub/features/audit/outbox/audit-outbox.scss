@@ -1,0 +1,144 @@
+@use '../../../styles/mixins' as m;
+
+:host {
+  display: block;
+}
+
+hub-card {
+  display: block;
+  margin-bottom: var(--sp-5);
+}
+
+.outbox-total {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  margin: 0;
+}
+
+.outbox-total__value {
+  @include m.mono(var(--fs-mono-lg), var(--text));
+
+  font-weight: var(--fw-medium);
+}
+
+.outbox-total__label {
+  @include m.label();
+}
+
+.outbox-explain {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-4);
+  padding-bottom: var(--sp-4);
+  border-bottom: var(--hair) solid var(--line);
+
+  @include m.down(760px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  p {
+    margin: var(--sp-2) 0 0;
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
+
+  strong {
+    font-weight: var(--fw-medium);
+    color: var(--text);
+  }
+}
+
+.outbox-explain__title {
+  @include m.label(var(--fs-label), var(--tr-label), var(--text));
+}
+
+.outbox-legend {
+  display: grid;
+  margin: var(--sp-4) 0 0;
+}
+
+.outbox-legend__row {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: var(--sp-3);
+  align-items: baseline;
+  padding: var(--sp-2) 0;
+
+  @include m.down(620px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-1);
+  }
+
+  dt {
+    margin: 0;
+  }
+
+  dd {
+    margin: 0;
+    font-size: var(--fs-sm);
+    color: var(--text-2);
+  }
+}
+
+.outbox-status {
+  @include m.pill(5px, 10px);
+
+  font-size: var(--fs-micro);
+  border: var(--hair) solid currentColor;
+  color: var(--text-2);
+
+  &[data-tone='ok'] {
+    color: var(--ok);
+  }
+
+  &[data-tone='warn'] {
+    color: var(--warn);
+  }
+
+  &[data-tone='hot'] {
+    color: var(--hot);
+  }
+
+  &[data-tone='cold'] {
+    color: var(--cold);
+  }
+}
+
+.outbox-event {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.outbox-link {
+  @include m.mono(var(--fs-mono), var(--text));
+  @include m.focus-ring();
+
+  text-decoration: none;
+  border-bottom: var(--hair) solid transparent;
+
+  &:hover {
+    border-bottom-color: var(--line-strong);
+  }
+}
+
+.outbox-mono {
+  @include m.mono(var(--fs-mono-sm), var(--text));
+}
+
+.outbox-none {
+  @include m.mono(var(--fs-mono-sm), var(--text-3));
+}
+
+.outbox-error {
+  @include m.mono(var(--fs-mono-sm), var(--hot));
+  @include m.truncate(2);
+
+  max-width: 34ch;
+}
+
+hub-pagination {
+  display: block;
+  margin-top: var(--sp-5);
+}

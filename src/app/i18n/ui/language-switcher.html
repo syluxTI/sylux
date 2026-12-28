@@ -1,0 +1,60 @@
+<div class="lang" [class.lang--open]="open()">
+  <button
+    class="lang-btn"
+    type="button"
+    [attr.aria-expanded]="open()"
+    aria-haspopup="listbox"
+    [attr.aria-label]="'lang.aria.button' | t: { language: current().nativeName }"
+    (click)="toggle()"
+  >
+    <span class="lang-flag" aria-hidden="true">{{ current().flag }}</span>
+    <span class="lang-code">{{ current().code }}</span>
+    <svg class="lang-caret" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 9l6 6 6-6" />
+    </svg>
+  </button>
+
+  @if (open()) {
+    <div class="lang-pop" role="listbox" [attr.aria-label]="'lang.aria.list' | t">
+      <div class="lang-head">
+        <span class="lang-title">{{ 'lang.title' | t }}</span>
+        <span class="lang-detected">{{ detectedLabel() }}</span>
+      </div>
+
+      <ul class="lang-list">
+        @for (locale of locales; track locale.code) {
+          <li>
+            <button
+              class="lang-item"
+              type="button"
+              role="option"
+              [attr.aria-selected]="locale.code === i18n.locale()"
+              [class.is-active]="locale.code === i18n.locale()"
+              [class.is-busy]="busy() === locale.code"
+              [attr.lang]="locale.code"
+              [attr.dir]="locale.dir"
+              (click)="choose(locale)"
+            >
+              <span class="lang-item-flag" aria-hidden="true">{{ locale.flag }}</span>
+              <span class="lang-item-text">
+                <span class="lang-item-native">{{ locale.nativeName }}</span>
+                <span class="lang-item-meta">{{ locale.code }} · {{ locale.currency }}</span>
+              </span>
+              @if (locale.code === i18n.locale()) {
+                <svg class="lang-check" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M20 6L9 17l-5-5" />
+                </svg>
+              }
+            </button>
+          </li>
+        }
+      </ul>
+
+      @if (i18n.isManual()) {
+        <button class="lang-auto" type="button" (click)="auto()">
+          {{ 'lang.auto' | t }}
+        </button>
+      }
+    </div>
+  }
+</div>
