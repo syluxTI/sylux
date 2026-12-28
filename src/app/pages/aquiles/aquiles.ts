@@ -11,7 +11,7 @@ import anime from 'animejs';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
-import { $, $$, clamp, lerp } from '../../core/dom';
+import { $, $$, clamp, lerp, movimentoReduzido } from '../../core/dom';
 import { I18nService, onLocaleChange } from '../../i18n';
 import { PageRuntime } from '../../core/page-runtime';
 
@@ -184,7 +184,7 @@ export class Aquiles implements AfterViewInit, OnDestroy {
 
   private readonly rt = new PageRuntime();
   private readonly fino = matchMedia('(hover: hover) and (pointer: fine)').matches;
-  private readonly anima = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private readonly anima = !movimentoReduzido();
 
   private readonly ponteiro = { x: innerWidth / 2, y: innerHeight / 2, vx: 0, vy: 0 };
   private readonly docEl = document.documentElement;

@@ -519,14 +519,6 @@ body.light .head img {
     transform: scale(0.985);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .pill,
-  .pill *,
-  .pill .pbg {
-    transition: none !important;
-  }
-}
-
 .foot {
   margin-top: auto;
   padding-top: clamp(40px, 6vw, 70px);
@@ -815,11 +807,5 @@ body.light .novo-logo--aquiles {
 @media (hover: none) {
   .novo:active {
     transform: scale(0.99);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .novo,
-  .novo * {
-    transition: none !important;
   }
 }

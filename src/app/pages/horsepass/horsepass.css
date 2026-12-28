@@ -1057,20 +1057,6 @@ page-horsepass .text-caption {
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  page-horsepass *,
-  page-horsepass *::before,
-  page-horsepass *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    scroll-behavior: auto !important;
-    transition-duration: 0.12s !important;
-  }
-  body::after {
-    animation: none !important;
-  }
-}
-
 @media (hover: none) {
   page-horsepass .cartao:hover,
   page-horsepass .btn:hover,

@@ -9,7 +9,7 @@ import {
 import anime from 'animejs';
 import { gsap } from 'gsap';
 import { I18nService } from '../../i18n';
-import { $, $$, lerp, rnd } from '../../core/dom';
+import { $, $$, lerp, movimentoReduzido, rnd } from '../../core/dom';
 import { PAGE_PATH } from '../../core/page-links';
 import { PageRuntime } from '../../core/page-runtime';
 
@@ -444,7 +444,7 @@ export class Hub implements AfterViewInit, OnDestroy {
   }
 
   private brilho(): void {
-    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    if (movimentoReduzido()) return;
     $$('.novo-brilho').forEach((b, i) => {
       gsap.fromTo(
         b,
@@ -463,7 +463,7 @@ export class Hub implements AfterViewInit, OnDestroy {
   }
 
   private float(): void {
-    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    if (movimentoReduzido()) return;
     $$('.pill-wrap, .novo-wrap').forEach((w) => {
       gsap.to(w, {
         y: rnd(-4, 4),

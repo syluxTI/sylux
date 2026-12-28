@@ -1176,28 +1176,3 @@ page-aquiles .texto-55 {
 
 /* ------------------------------------------------------------- a11y */
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  page-aquiles *,
-  page-aquiles *::before,
-  page-aquiles *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-  }
-  page-aquiles .grao {
-    animation: none;
-  }
-  page-aquiles .linha > i {
-    transform: none;
-  }
-  page-aquiles .acender span {
-    opacity: 1;
-  }
-  #cursor,
-  #carga {
-    display: none !important;
-  }
-}

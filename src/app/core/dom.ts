@@ -11,3 +11,8 @@ export const clamp = (v: number, a: number, b: number): number => Math.max(a, Ma
 export const rnd = (a: number, b: number): number => a + Math.random() * (b - a);
 
 export const rndi = (a: number, b: number): number => Math.floor(a + Math.random() * (b - a));
+
+export const RESPEITA_MOVIMENTO_REDUZIDO = false;
+
+export const movimentoReduzido = (): boolean =>
+  RESPEITA_MOVIMENTO_REDUZIDO && matchMedia('(prefers-reduced-motion: reduce)').matches;

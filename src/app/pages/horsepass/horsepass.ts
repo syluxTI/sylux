@@ -11,7 +11,7 @@ import anime from 'animejs';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import * as THREE from 'three';
-import { $, $$ } from '../../core/dom';
+import { $, $$, movimentoReduzido } from '../../core/dom';
 import { I18nService, onLocaleChange } from '../../i18n';
 import { PageRuntime } from '../../core/page-runtime';
 
@@ -219,7 +219,7 @@ export class HorsePass implements AfterViewInit, OnDestroy {
   );
 
   private readonly rt = new PageRuntime();
-  private readonly lento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private readonly lento = movimentoReduzido();
   private readonly fino = matchMedia('(pointer: fine)').matches;
 
   private cena: Cena | null = null;
@@ -467,6 +467,7 @@ export class HorsePass implements AfterViewInit, OnDestroy {
       uCor: { value: new THREE.Color(0xf0eee6) },
       uTamanho: { value: 2.6 },
       uAlfa: { value: 0 },
+      uRolagem: { value: 1 },
     };
 
     const material = new THREE.ShaderMaterial({
@@ -501,13 +502,14 @@ export class HorsePass implements AfterViewInit, OnDestroy {
       fragmentShader: `
         uniform vec3 uCor;
         uniform float uAlfa;
+        uniform float uRolagem;
         varying float vFade;
         void main() {
           vec2 c = gl_PointCoord - 0.5;
           float d = length(c);
           if (d > 0.5) discard;
           float borda = smoothstep(0.5, 0.18, d);
-          gl_FragColor = vec4(uCor, borda * uAlfa * (0.35 + vFade * 0.65));
+          gl_FragColor = vec4(uCor, borda * uAlfa * uRolagem * (0.35 + vFade * 0.65));
         }
       `,
     });
@@ -748,16 +750,26 @@ export class HorsePass implements AfterViewInit, OnDestroy {
     });
 
     if (this.cena) {
-      gsap.to(this.cena.uniforms['uDispersa'], {
-        value: 1.1,
-        ease: 'none',
-        scrollTrigger: { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: 0.6 },
-      });
-      gsap.to(this.cena.uniforms['uAlfa'], {
-        value: 0,
-        ease: 'none',
-        scrollTrigger: { trigger: '#inicio', start: 'center top', end: 'bottom top', scrub: 0.6 },
-      });
+      gsap.fromTo(
+        this.cena.uniforms['uDispersa'],
+        { value: 0 },
+        {
+          value: 1.1,
+          immediateRender: false,
+          ease: 'none',
+          scrollTrigger: { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: 0.6 },
+        },
+      );
+      gsap.fromTo(
+        this.cena.uniforms['uRolagem'],
+        { value: 1 },
+        {
+          value: 0,
+          immediateRender: false,
+          ease: 'none',
+          scrollTrigger: { trigger: '#inicio', start: 'center top', end: 'bottom top', scrub: 0.6 },
+        },
+      );
     }
 
     gsap.to('#nav', {
