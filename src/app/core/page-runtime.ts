@@ -28,6 +28,12 @@ export class PageRuntime {
     this.td.on(window, 'popstate', () => reset());
   }
 
+  replayOnRestore(): void {
+    this.td.on<PageTransitionEvent>(window, 'pageshow', (e) => {
+      if (e.persisted) location.reload();
+    });
+  }
+
   destroy(): void {
     this.td.dispose();
     ScrollTrigger.getAll().forEach((t) => t.kill());

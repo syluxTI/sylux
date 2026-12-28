@@ -264,6 +264,7 @@ export class HorsePass implements AfterViewInit, OnDestroy {
     this.pintaPerfil();
 
     this.rt.whenLoaded(() => this.abertura());
+    this.rt.replayOnRestore();
     this.rt.td.timeout(() => this.abertura(), 3500);
   }
 

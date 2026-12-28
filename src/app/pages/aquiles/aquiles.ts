@@ -201,6 +201,7 @@ export class Aquiles implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     this.docEl.setAttribute('data-tema', 'escuro');
+    this.rt.replayOnRestore();
     this.docEl.style.colorScheme = 'dark';
     this.rt.td.onDispose(() => {
       this.docEl.removeAttribute('data-tema');
