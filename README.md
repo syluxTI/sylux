@@ -14,6 +14,12 @@ npm start          # http://localhost:4200
 npm run build      # dist/sylux
 ```
 
+## Deploy
+
+O site roda no Railway, no projeto `sylux`, serviço `web`, ao lado da API. O `Dockerfile` faz o build de
+produção do Angular e serve `dist/sylux/browser` com nginx (`deploy/nginx.conf.template`), que devolve o
+`index.html` para qualquer rota do SPA e escuta na porta que o Railway informa em `PORT`.
+
 ## Rotas
 
 | Rota         | Página              | Arquivo original   |
