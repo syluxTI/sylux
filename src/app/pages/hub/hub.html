@@ -6,7 +6,12 @@
 <main>
   <div class="head">
     <button id="mark" [attr.aria-label]="t('action.toggleTheme')">
-      <img src="/assets/img/m.png" [attr.alt]="t('brand.name')" />
+      <img
+        class="mark-escuro"
+        src="/assets/img/sylux-letras-branco.png"
+        [attr.alt]="t('brand.name')"
+      />
+      <img class="mark-claro" src="/assets/img/sylux-letras-preto.png" alt="" />
     </button>
     <div class="head-meta">{{ t('brand.tagline') }}<br />{{ t('brand.subtitle') }}</div>
   </div>

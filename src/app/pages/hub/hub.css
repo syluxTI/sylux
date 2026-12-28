@@ -160,11 +160,16 @@ main {
   cursor: pointer;
 }
 .head img {
-  height: clamp(30px, 4vw, 42px);
-  transition: filter 0.3s;
+  display: block;
+  height: clamp(18px, 2.2vw, 26px);
+  width: auto;
 }
-body.light .head img {
-  filter: invert(1);
+.head .mark-claro,
+body.light .head .mark-escuro {
+  display: none;
+}
+body.light .head .mark-claro {
+  display: block;
 }
 .head-meta {
   font-family: 'Chakra Petch', sans-serif;

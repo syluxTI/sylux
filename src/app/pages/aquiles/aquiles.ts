@@ -238,7 +238,9 @@ export class Aquiles implements AfterViewInit, OnDestroy {
     this.ligaMovimento();
     this.ligaFab();
     this.ligaTeclado();
-    if (matchMedia('(prefers-color-scheme: light)').matches) this.aplicaTema('claro');
+    const sistema = matchMedia('(prefers-color-scheme: light)');
+    if (sistema.matches) this.aplicaTema('claro');
+    this.rt.td.on(sistema, 'change', () => this.aplicaTema(sistema.matches ? 'claro' : 'escuro'));
     this.abertura();
   }
 

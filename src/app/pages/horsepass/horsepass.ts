@@ -260,6 +260,9 @@ export class HorsePass implements AfterViewInit, OnDestroy {
     this.ligaMagnetico();
     this.ligaCursor();
     this.cena = this.montaCena();
+    const sistema = matchMedia('(prefers-color-scheme: light)');
+    this.aplicaTema(sistema.matches);
+    this.rt.td.on(sistema, 'change', () => this.aplicaTema(sistema.matches));
     this.ligaScroll();
     this.pintaPerfil();
 
@@ -277,7 +280,11 @@ export class HorsePass implements AfterViewInit, OnDestroy {
   }
 
   protected trocaTema(): void {
-    const claro = !this.claro();
+    this.aplicaTema(!this.claro());
+  }
+
+  private aplicaTema(claro: boolean): void {
+    if (claro === this.claro()) return;
     this.claro.set(claro);
     document.documentElement.dataset['theme'] = claro ? 'light' : 'dark';
     this.pintaMeta(claro ? '#F0EEE6' : '#08080A');

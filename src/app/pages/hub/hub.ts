@@ -156,6 +156,12 @@ export class Hub implements AfterViewInit, OnDestroy {
   private rgb = '';
 
   ngAfterViewInit(): void {
+    const sistema = matchMedia('(prefers-color-scheme: light)');
+    document.body.classList.toggle('light', sistema.matches);
+    this.rt.td.on(sistema, 'change', () => {
+      document.body.classList.toggle('light', sistema.matches);
+      this.rgb = this.v('--net');
+    });
     this.cursor();
     this.network();
     this.keyboard();
