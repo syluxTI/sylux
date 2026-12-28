@@ -1,0 +1,97 @@
+@use '../../lg-shared' as lg;
+
+@include lg.base;
+
+.an {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.an__ranges {
+  display: inline-flex;
+  gap: 0.35rem;
+}
+
+.an__tiles {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+}
+
+.an__pair {
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.an__profiles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+}
+
+.an__pv {
+  font-size: var(--fs-micro, 0.6875rem);
+  color: var(--text-3, rgba(240, 238, 230, 0.3));
+  white-space: nowrap;
+}
+
+.an__bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: grid;
+    grid-template-columns: minmax(6rem, 10rem) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.75rem;
+  }
+}
+
+.an__barLabel {
+  overflow: hidden;
+  font-size: var(--fs-sm, 0.8125rem);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text, #f0eee6);
+}
+
+.an__barTrack {
+  display: block;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-raise, rgba(240, 238, 230, 0.05));
+
+  i {
+    display: block;
+    min-width: 2px;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--cold, #6fb6ff);
+  }
+}
+
+.an__barValue {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-mono-sm, 0.6875rem);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--text-2, rgba(240, 238, 230, 0.62));
+}

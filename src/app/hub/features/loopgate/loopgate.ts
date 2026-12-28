@@ -17,6 +17,10 @@ import { HubSubnav, HubSubnavLink } from '../../shared';
 
 const LINKS: readonly HubSubnavLink[] = [
   { path: 'visao-geral', label: 'Visão geral' },
+  { path: 'usuarios', label: 'Usuários' },
+  { path: 'analytics', label: 'Analytics' },
+  { path: 'mapa', label: 'Mapa' },
+  { path: 'atividade', label: 'Atividade' },
   { path: 'perfis', label: 'Perfis' },
   { path: 'links', label: 'Links' },
   { path: 'dominios', label: 'Domínios' },
@@ -34,7 +38,8 @@ const LINKS: readonly HubSubnavLink[] = [
       <p class="loopgate__eyebrow">Produto</p>
       <h1 class="loopgate__title">Loopgate</h1>
       <p class="loopgate__lead">
-        Bio-link da Sylux: perfis públicos, galeria de telinhas por rede social e registro de cliques.
+        Bio-link da Sylux: contas, redes sociais, visitas, cliques, registro de atividade e o mapa de
+        onde cada pessoa acessa.
       </p>
     </header>
 

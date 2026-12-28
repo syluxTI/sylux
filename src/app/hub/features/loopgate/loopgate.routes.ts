@@ -12,6 +12,33 @@ export const LOOPGATE_ROUTES: Routes = [
         loadComponent: () => import('./pages/visao-geral/visao-geral').then((m) => m.LoopgateVisaoGeral),
       },
       {
+        path: 'usuarios',
+        title: 'Loopgate · Usuários',
+        loadComponent: () => import('./pages/usuarios/usuarios').then((m) => m.LoopgateUsuarios),
+      },
+      {
+        path: 'usuarios/:id',
+        title: 'Loopgate · Usuário',
+        loadComponent: () =>
+          import('./pages/usuario-detalhe/usuario-detalhe').then((m) => m.LoopgateUsuarioDetalhe),
+      },
+      {
+        path: 'analytics',
+        title: 'Loopgate · Analytics',
+        loadComponent: () =>
+          import('./pages/analytics/analytics').then((m) => m.LoopgateAnalyticsPage),
+      },
+      {
+        path: 'mapa',
+        title: 'Loopgate · Mapa',
+        loadComponent: () => import('./pages/mapa/mapa').then((m) => m.LoopgateMapa),
+      },
+      {
+        path: 'atividade',
+        title: 'Loopgate · Atividade',
+        loadComponent: () => import('./pages/atividade/atividade').then((m) => m.LoopgateAtividade),
+      },
+      {
         path: 'perfis',
         title: 'Loopgate · Perfis',
         loadComponent: () => import('./pages/perfis/perfis').then((m) => m.LoopgatePerfis),

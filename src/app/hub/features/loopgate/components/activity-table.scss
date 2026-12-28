@@ -1,0 +1,86 @@
+:host {
+  display: block;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.mono {
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-mono, 0.75rem);
+  font-variant-numeric: tabular-nums;
+  color: var(--text, #f0eee6);
+}
+
+.num {
+  text-align: right;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-mono, 0.75rem);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+
+  &[data-bad] {
+    color: var(--hot, #e8503a);
+  }
+}
+
+.at__when {
+  white-space: nowrap;
+}
+
+.at__ago,
+.at__type {
+  display: block;
+  margin-block-start: 0.1rem;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-mono-sm, 0.6875rem);
+  font-weight: 400;
+  color: var(--text-3, rgba(240, 238, 230, 0.3));
+}
+
+.at__label {
+  display: block;
+  font-size: var(--fs-sm, 0.8125rem);
+  font-weight: 500;
+  color: var(--text, #f0eee6);
+}
+
+.at__user {
+  font-size: var(--fs-sm, 0.8125rem);
+  color: var(--text, #f0eee6);
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
+.at__req {
+  max-width: 22rem;
+  overflow-wrap: anywhere;
+}
+
+.at__method {
+  display: inline-block;
+  margin-inline-end: 0.4rem;
+  padding: 0.05rem 0.35rem;
+  border: 1px solid var(--line, rgba(240, 238, 230, 0.13));
+  border-radius: 4px;
+  font-family: var(--font-mono, monospace);
+  font-size: var(--fs-mono-sm, 0.6875rem);
+  color: var(--text-2, rgba(240, 238, 230, 0.62));
+
+  &[data-method='DELETE'] {
+    border-color: color-mix(in srgb, var(--hot, #e8503a) 55%, transparent);
+    color: var(--text, #f0eee6);
+  }
+}

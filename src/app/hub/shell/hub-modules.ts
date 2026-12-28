@@ -24,7 +24,7 @@ export const HUB_MODULES: readonly HubModule[] = [
   {
     path: '/hub/loopgate',
     label: 'Loopgate',
-    hint: 'Links e distribuição',
+    hint: 'Contas, analytics e mapa',
     shortcut: '3',
     code: 'LPG',
   },

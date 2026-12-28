@@ -1,0 +1,21 @@
+@use '../../lg-shared' as lg;
+
+@include lg.base;
+
+tr[data-state='deleted'] .lg-who,
+tr[data-state='suspended'] .lg-who {
+  opacity: 0.72;
+}
+
+.lg-who {
+  max-width: 20rem;
+}
+
+.usuarios__confirmRow td {
+  padding-block: 0.5rem 1rem;
+}
+
+.lg-confirm {
+  max-width: 40rem;
+  margin-inline-start: auto;
+}

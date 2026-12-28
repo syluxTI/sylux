@@ -80,8 +80,12 @@
 }
 
 .hub a {
-  color: inherit;
   text-decoration: none;
+}
+
+// Links usados como botão trazem a própria cor (--btn-fg); herdar aqui apagava o rótulo.
+.hub a:not(.hub-btn) {
+  color: inherit;
 }
 
 .hub button,

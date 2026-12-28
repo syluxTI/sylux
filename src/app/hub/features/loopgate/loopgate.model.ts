@@ -355,3 +355,270 @@ export function linkTitle(link: { label: string | null; handle: string | null; p
 export function clickSeriesValues(series: readonly LoopgateClickBucket[]): readonly number[] {
   return series.map((bucket) => bucket.clicks);
 }
+
+export type LoopgateAccountState = 'active' | 'suspended' | 'deleted';
+
+export const LOOPGATE_ACCOUNT_STATE_LABELS: Readonly<Record<LoopgateAccountState, string>> = {
+  active: 'Ativa',
+  suspended: 'Desativada',
+  deleted: 'Excluída',
+};
+
+export type LoopgateUserFilter = 'all' | LoopgateAccountState;
+
+export const LOOPGATE_USER_FILTERS: readonly {
+  readonly value: LoopgateUserFilter;
+  readonly label: string;
+}[] = [
+  { value: 'all', label: 'Todas as contas' },
+  { value: 'active', label: 'Ativas' },
+  { value: 'suspended', label: 'Desativadas' },
+  { value: 'deleted', label: 'Excluídas' },
+];
+
+export type LoopgateUserSort = 'createdAt' | 'lastSeenAt' | 'totalSeconds' | 'clicks' | 'views';
+
+export interface LoopgateUserQuery {
+  readonly page: number;
+  readonly pageSize: number;
+  readonly search: string;
+  readonly state: LoopgateUserFilter;
+  readonly sort: LoopgateUserSort;
+  readonly direction: LoopgateSortDirection;
+}
+
+export interface LoopgateUserRow {
+  readonly id: string;
+  readonly email: string;
+  readonly name: string | null;
+  readonly avatarUrl: string | null;
+  readonly username: string | null;
+  readonly displayName: string | null;
+  readonly role: LoopgateRole;
+  readonly state: LoopgateAccountState;
+  readonly plan: LoopgatePlanCode | null;
+  readonly subscriptionStatus: LoopgateSubscriptionStatus | null;
+  readonly createdAt: string;
+  readonly lastLoginAt: string | null;
+  readonly lastSeenAt: string | null;
+  readonly totalSeconds: number;
+  readonly linkCount: number;
+  readonly clicks: number;
+  readonly views: number;
+  readonly country: string | null;
+  readonly city: string | null;
+}
+
+export type LoopgateSocialKind = 'link' | 'icon';
+
+export const LOOPGATE_SOCIAL_KIND_LABELS: Readonly<Record<LoopgateSocialKind, string>> = {
+  link: 'Telinha',
+  icon: 'Ícone',
+};
+
+export interface LoopgateSocial {
+  readonly id: string;
+  readonly kind: LoopgateSocialKind;
+  readonly platform: LoopgatePlatform;
+  readonly label: string | null;
+  readonly handle: string | null;
+  readonly url: string;
+  readonly isActive: boolean;
+  readonly clicks: number;
+  readonly createdAt: string;
+}
+
+export interface LoopgateUsageBucket {
+  readonly date: string;
+  readonly seconds: number;
+}
+
+export interface LoopgateUsage {
+  readonly totalSeconds: number;
+  readonly last7dSeconds: number;
+  readonly last30dSeconds: number;
+  readonly activeDays: number;
+  readonly series: readonly LoopgateUsageBucket[];
+}
+
+export interface LoopgateAccessLocation {
+  readonly id: string;
+  readonly country: string | null;
+  readonly region: string | null;
+  readonly city: string | null;
+  readonly latitude: number | null;
+  readonly longitude: number | null;
+  readonly firstSeenAt: string;
+  readonly lastSeenAt: string;
+  readonly hits: number;
+}
+
+export interface LoopgateActivityEvent {
+  readonly id: string;
+  readonly userId: string;
+  readonly userName: string | null;
+  readonly userEmail: string | null;
+  readonly type: string;
+  readonly label: string;
+  readonly method: string | null;
+  readonly path: string | null;
+  readonly status: number | null;
+  readonly ip: string | null;
+  readonly country: string | null;
+  readonly city: string | null;
+  readonly userAgent: string | null;
+  readonly createdAt: string;
+}
+
+export type LoopgateReferralStatus = 'VISITED' | 'JOINED' | 'CONVERTED';
+
+export const LOOPGATE_REFERRAL_STATUS_LABELS: Readonly<Record<LoopgateReferralStatus, string>> = {
+  VISITED: 'Visitou',
+  JOINED: 'Entrou pelo convite',
+  CONVERTED: 'Assinou',
+};
+
+export interface LoopgateReferralPeer {
+  readonly userId: string;
+  readonly name: string | null;
+  readonly username: string | null;
+  readonly avatarUrl: string | null;
+  readonly status: LoopgateReferralStatus;
+  readonly at: string;
+}
+
+export interface LoopgateVisitBucket {
+  readonly date: string;
+  readonly visits: number;
+}
+
+export interface LoopgateUserDetail {
+  readonly user: LoopgateUserRow;
+  readonly emailVerified: boolean;
+  readonly providers: readonly string[];
+  readonly suspendedAt: string | null;
+  readonly suspendedReason: string | null;
+  readonly deletedAt: string | null;
+  readonly profileId: string | null;
+  readonly publicUrl: string | null;
+  readonly headline: string | null;
+  readonly bio: string | null;
+  readonly isPublished: boolean | null;
+  readonly socials: readonly LoopgateSocial[];
+  readonly usage: LoopgateUsage;
+  readonly locations: readonly LoopgateAccessLocation[];
+  readonly invitedBy: LoopgateReferralPeer | null;
+  readonly invited: readonly LoopgateReferralPeer[];
+  readonly clicksSeries: readonly LoopgateClickBucket[];
+  readonly visitsSeries: readonly LoopgateVisitBucket[];
+  readonly recentActivity: readonly LoopgateActivityEvent[];
+}
+
+export interface LoopgateActivityQuery {
+  readonly page: number;
+  readonly pageSize: number;
+  readonly search: string;
+}
+
+export const LOOPGATE_ANALYTICS_RANGES: readonly { readonly value: number; readonly label: string }[] = [
+  { value: 7, label: '7 dias' },
+  { value: 30, label: '30 dias' },
+  { value: 90, label: '90 dias' },
+];
+
+export interface LoopgateAnalyticsBucket {
+  readonly date: string;
+  readonly landingVisits: number;
+  readonly profileVisits: number;
+  readonly clicks: number;
+  readonly signups: number;
+  readonly activeSeconds: number;
+}
+
+export interface LoopgateAnalyticsTotals {
+  readonly landingVisits: number;
+  readonly profileVisits: number;
+  readonly clicks: number;
+  readonly signups: number;
+  readonly uniqueVisitors: number;
+  readonly activeUsers: number;
+  readonly activeSeconds: number;
+}
+
+export interface LoopgateTopProfile {
+  readonly userId: string;
+  readonly profileId: string;
+  readonly username: string;
+  readonly displayName: string;
+  readonly avatarUrl: string | null;
+  readonly visits: number;
+  readonly clicks: number;
+}
+
+export interface LoopgateReferrerUsage {
+  readonly host: string;
+  readonly visits: number;
+}
+
+export interface LoopgateCountryUsage {
+  readonly country: string;
+  readonly visits: number;
+  readonly users: number;
+}
+
+export interface LoopgateAnalytics {
+  readonly days: number;
+  readonly totals: LoopgateAnalyticsTotals;
+  readonly series: readonly LoopgateAnalyticsBucket[];
+  readonly topProfiles: readonly LoopgateTopProfile[];
+  readonly topReferrers: readonly LoopgateReferrerUsage[];
+  readonly countries: readonly LoopgateCountryUsage[];
+  readonly platforms: readonly LoopgatePlatformUsage[];
+}
+
+export interface LoopgateMapSocial {
+  readonly platform: LoopgatePlatform;
+  readonly handle: string | null;
+  readonly url: string;
+}
+
+export interface LoopgateMapNode {
+  readonly userId: string;
+  readonly name: string | null;
+  readonly email: string;
+  readonly username: string | null;
+  readonly avatarUrl: string | null;
+  readonly state: LoopgateAccountState;
+  readonly latitude: number | null;
+  readonly longitude: number | null;
+  readonly country: string | null;
+  readonly region: string | null;
+  readonly city: string | null;
+  readonly createdAt: string;
+  readonly lastSeenAt: string | null;
+  readonly totalSeconds: number;
+  readonly socials: readonly LoopgateMapSocial[];
+}
+
+export interface LoopgateMapEdge {
+  readonly hostId: string;
+  readonly guestId: string;
+  readonly status: LoopgateReferralStatus;
+  readonly at: string;
+}
+
+export interface LoopgateMap {
+  readonly nodes: readonly LoopgateMapNode[];
+  readonly edges: readonly LoopgateMapEdge[];
+  readonly generatedAt: string;
+}
+
+export function userTitle(user: {
+  name: string | null;
+  displayName?: string | null;
+  email: string;
+}): string {
+  if (user.displayName && user.displayName.length > 0) return user.displayName;
+  if (user.name !== null && user.name.length > 0) return user.name;
+  return user.email;
+}
