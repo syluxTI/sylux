@@ -10,6 +10,7 @@ import anime from 'animejs';
 import { gsap } from 'gsap';
 import { I18nService } from '../../i18n';
 import { $, $$, lerp, movimentoReduzido, rnd } from '../../core/dom';
+import { smoothWheelScroll } from '../../core/smooth-scroll';
 import { PAGE_PATH } from '../../core/page-links';
 import { PageRuntime } from '../../core/page-runtime';
 
@@ -159,6 +160,7 @@ export class Hub implements AfterViewInit, OnDestroy {
     this.network();
     this.keyboard();
     this.magnetic();
+    smoothWheelScroll(this.rt.td);
     this.rt.td.on<MouseEvent>($('#mark'), 'click', (e) => this.theme(e));
     this.rt.td.on<PointerEvent>(document, 'pointerdown', (e) => {
       if (!(e.target as Element).closest('.pill')) this.open = -1;
