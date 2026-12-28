@@ -5,7 +5,46 @@ import { catchError, finalize, map, shareReplay, switchMap, tap } from 'rxjs/ope
 import { ApiConfigService } from '../config/api-config.service';
 import { ApiClient, toApiError } from '../http/api-client.service';
 import { ApiError } from '../http/api-error';
-import { AdminSession, AuthState, WILDCARD_PERMISSION } from './admin-session.model';
+import {
+  AdminSession,
+  AuthState,
+  MfaChallenge,
+  MfaEnrollment,
+  WILDCARD_PERMISSION,
+} from './admin-session.model';
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function readEnrollment(value: unknown): MfaEnrollment | null {
+  if (!isRecord(value)) return null;
+  const secret = value['secret'];
+  const otpauthUri = value['otpauthUri'];
+  if (typeof secret !== 'string' || secret.length === 0) return null;
+  if (typeof otpauthUri !== 'string' || !otpauthUri.startsWith('otpauth://')) return null;
+  return {
+    secret,
+    otpauthUri,
+    issuer: typeof value['issuer'] === 'string' ? value['issuer'] : '',
+    account: typeof value['account'] === 'string' ? value['account'] : '',
+  };
+}
+
+function readChallenge(value: unknown): MfaChallenge {
+  if (!isRecord(value) || typeof value['challenge'] !== 'string' || value['challenge'].length === 0) {
+    throw new ApiError({
+      kind: 'unknown',
+      message: 'A API não devolveu a verificação em duas etapas.',
+      retriable: false,
+    });
+  }
+  return {
+    challenge: value['challenge'],
+    expiresAt: typeof value['expiresAt'] === 'string' ? value['expiresAt'] : '',
+    enrollment: readEnrollment(value['enrollment']),
+  };
+}
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -93,14 +132,18 @@ export class AuthService {
     return request;
   }
 
-  login(password: string): Observable<void> {
-    return this.api.post<void>('/auth/login', { password }).pipe(
+  login(email: string, password: string): Observable<MfaChallenge> {
+    return this.api.post<unknown>('/auth/login', { email, password }).pipe(map(readChallenge));
+  }
+
+  verifyMfa(challenge: string, code: string): Observable<boolean> {
+    return this.api.post<void>('/auth/mfa/verify', { challenge, code }).pipe(
       switchMap(() => {
         this.inFlight = null;
         this.stateValue.set('unknown');
         return this.refresh();
       }),
-      map(() => undefined),
+      map((session) => session !== null),
     );
   }
 

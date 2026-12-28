@@ -9,6 +9,19 @@ export interface AdminSession {
   readonly permissions: readonly string[];
 }
 
+export interface MfaEnrollment {
+  readonly secret: string;
+  readonly otpauthUri: string;
+  readonly issuer: string;
+  readonly account: string;
+}
+
+export interface MfaChallenge {
+  readonly challenge: string;
+  readonly expiresAt: string;
+  readonly enrollment: MfaEnrollment | null;
+}
+
 export type AuthState =
   | 'unknown'
   | 'unconfigured'

@@ -32,7 +32,12 @@ export { SERVICE_STATE_LABELS, UNCONFIGURED_STATUS } from './models/service-stat
 export type { ServiceState, ServiceStatus } from './models/service-status';
 
 export { AUTH_STATE_LABELS, WILDCARD_PERMISSION } from './auth/admin-session.model';
-export type { AdminSession, AuthState } from './auth/admin-session.model';
+export type {
+  AdminSession,
+  AuthState,
+  MfaChallenge,
+  MfaEnrollment,
+} from './auth/admin-session.model';
 export { AuthService } from './auth/auth.service';
 export { HUB_LOGIN_PATH, hubAuthGuard } from './auth/hub-auth.guard';
 export { hubPermission } from './auth/hub-permission.guard';

@@ -6,8 +6,107 @@
       <p class="card__state">{{ stateLabel() }}</p>
     </header>
 
-    @if (configured()) {
+    @if (configured() && step() === 'code') {
+      <form class="form" #rows (submit)="verify($event)" novalidate>
+        @if (enrollment(); as setup) {
+          <div class="enroll">
+            <p class="enroll__lead">
+              Primeiro acesso: cadastre este console no seu aplicativo autenticador (Google
+              Authenticator, Microsoft Authenticator, Authy, 1Password). Leia o QR code ou copie a
+              chave.
+            </p>
+
+            <div class="enroll__qr" [attr.data-ready]="qr() !== null">
+              @if (qr(); as image) {
+                <img
+                  class="enroll__code"
+                  [src]="image"
+                  alt="QR code para cadastrar o autenticador"
+                  width="180"
+                  height="180"
+                />
+              } @else if (qrFailed()) {
+                <span class="enroll__wait">QR code indisponível. Use a chave abaixo.</span>
+              } @else {
+                <span class="enroll__wait">Gerando QR code</span>
+              }
+            </div>
+
+            <div class="enroll__key">
+              <span class="field__label">Chave para copiar e colar</span>
+              <hub-copy [value]="setup.secret" [label]="secretGroups()" />
+              <span class="field__hint">
+                Conta {{ setup.account }} · tipo baseado em tempo · 6 dígitos. A chave só aparece até
+                o primeiro código ser aceito.
+              </span>
+            </div>
+          </div>
+        }
+
+        <label class="field">
+          <span class="field__label">Código do autenticador</span>
+          <input
+            #codeInput
+            class="field__input field__input--code"
+            type="text"
+            name="code"
+            inputmode="numeric"
+            autocomplete="one-time-code"
+            pattern="[0-9]*"
+            maxlength="6"
+            spellcheck="false"
+            placeholder="000000"
+            [value]="code()"
+            (input)="onCodeInput($event)"
+            [disabled]="submitting()"
+            required
+          />
+          <span class="field__hint">
+            @if (enrollment()) {
+              Depois de cadastrar, digite os 6 dígitos que o aplicativo mostra.
+            } @else {
+              Digite os 6 dígitos que o aplicativo autenticador mostra agora.
+            }
+          </span>
+        </label>
+
+        @if (error(); as current) {
+          <div class="alert" role="alert" [attr.data-kind]="current.kind">
+            <span class="alert__title">{{ errorTitle() }}</span>
+            @if (errorDetail(); as detail) {
+              <span class="alert__detail">{{ detail }}</span>
+            }
+          </div>
+        }
+
+        <div class="actions actions--split">
+          <button class="ghost" type="button" (click)="back()" [disabled]="submitting()">
+            Voltar
+          </button>
+          <button class="submit" type="submit" [disabled]="!canVerify()">
+            {{ submitting() ? 'Verificando' : 'Entrar' }}
+          </button>
+        </div>
+      </form>
+    } @else if (configured()) {
       <form class="form" #rows (submit)="submit($event)" novalidate>
+        <label class="field">
+          <span class="field__label">E-mail do administrador</span>
+          <input
+            class="field__input"
+            type="email"
+            name="email"
+            inputmode="email"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            [value]="email()"
+            (input)="onEmailInput($event)"
+            [disabled]="submitting()"
+            required
+          />
+        </label>
+
         <label class="field">
           <span class="field__label">Senha do administrador</span>
           <input
@@ -22,7 +121,8 @@
             required
           />
           <span class="field__hint">
-            A verificação é feita pelo backend. Nenhuma senha é avaliada neste navegador.
+            E-mail e senha são conferidos pelo backend. Em seguida ele pede o código do seu
+            aplicativo autenticador.
           </span>
         </label>
 
@@ -37,7 +137,7 @@
 
         <div class="actions">
           <button class="submit" type="submit" [disabled]="!canSubmit()">
-            {{ submitting() ? 'Verificando' : 'Entrar' }}
+            {{ submitting() ? 'Verificando' : 'Continuar' }}
           </button>
         </div>
 
