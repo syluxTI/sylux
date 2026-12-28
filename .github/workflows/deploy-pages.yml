@@ -28,7 +28,7 @@ jobs:
           cache: npm
 
       - name: Instalar dependencias
-        run: npm ci
+        run: npm ci || npm install --no-audit --no-fund
 
       - name: Build do Angular
         run: npm run build
