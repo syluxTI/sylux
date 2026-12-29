@@ -173,3 +173,13 @@ nos templates.
 
 `gsap 3.12.5` (+ ScrollTrigger) · `animejs 3.2.1` · `three 0.128.0` — as mesmas versões dos CDNs
 usados nos arquivos originais, agora instaladas via npm.
+
+## API
+
+A API da Sylux (Go) fica em `api/`. Ela e publicada no Railway, no servico `api` do projeto `sylux`:
+
+```
+railway up api --path-as-root -p e91e1e75-62fe-4b85-b273-2315a5c8d790 -s api -e production
+```
+
+Para trocar a senha do administrador: `cd api` e `go run ./cmd/definir-senha`.
